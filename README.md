@@ -24,6 +24,15 @@ Restrinja a chave ao endereço do site no console do Google.
 
 A primeira fonte manda e as outras preenchem os campos vazios. A ficha mostra a origem.
 
+## Capas
+
+A capa é procurada pelo ISBN nos endereços de imagem da Amazon e, se faltar, na Open Library.
+O endereço da Amazon não é uma API oficial e pode mudar; nesse caso a segunda fonte assume.
+Na ficha dá para enviar uma foto, procurar outra capa pelo título ou tirar a capa.
+
+Fotos enviadas são reduzidas (até 480×720) e vão para um segundo Gist secreto,
+"Julião, capas", um arquivo por foto. Cada aparelho guarda uma cópia no IndexedDB.
+
 ## Sincronização
 
 Cada livro tem a data da última alteração (`mod`). Ao abrir, ao voltar para a página e a

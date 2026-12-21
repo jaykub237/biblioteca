@@ -41,9 +41,10 @@ a{color:var(--azul)}[hidden]{display:none!important}
 .varal{display:flex;gap:18px;overflow-x:auto;margin:0;padding:4px max(4vw,16px) 34px;list-style:none;background:linear-gradient(var(--ink),var(--ink)) 0 17px/100% 2px no-repeat local;scrollbar-width:thin}
 .varal li{flex:none;width:138px;position:relative;padding-top:24px;transform-origin:50% 14px}
 .varal .capa{padding-top:21px}.varal li:nth-child(3n+1){transform:rotate(-1.6deg)}.varal li:nth-child(3n){transform:rotate(1.4deg)}
-.varal li::before{content:"";position:absolute;z-index:1;top:4px;left:50%;width:11px;height:36px;margin-left:-5px;background:linear-gradient(90deg,#e9bd7c 45%,#a8763a 45% 55%,#d9a75f 55%);border-radius:2px}
-.capa{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;width:100%;aspect-ratio:3/4.1;padding:15px 12px 12px;background:var(--p);color:var(--tinta);border:0;border-radius:1px;box-shadow:3px 4px 0 #0003;text-align:center;overflow:hidden}
+.varal li::before{content:"";position:absolute;z-index:2;top:4px;left:50%;width:11px;height:36px;margin-left:-5px;background:linear-gradient(90deg,#e9bd7c 45%,#a8763a 45% 55%,#d9a75f 55%);border-radius:2px}
+.capa{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;width:100%;aspect-ratio:2/3;padding:15px 12px 12px;background:var(--p);color:var(--tinta);border:0;border-radius:1px;box-shadow:3px 4px 0 #0003;text-align:center;overflow:hidden}
 .capa::after{content:"";position:absolute;inset:6px;border:2px solid var(--tinta);pointer-events:none}
+img.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:1}.tem>img.foto{opacity:1}.capa.tem::after{display:none}
 .capa span{font-size:13px;line-height:1.2;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
 .capa svg{flex:1 1 0;width:100%;min-height:24px;fill:var(--tinta);stroke:var(--p)}
 .capa b{font:400 16px/1.12 Bevan,Rockwell,serif;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto;max-width:100%;flex:none}
@@ -80,7 +81,7 @@ a{color:var(--azul)}[hidden]{display:none!important}
 .cab{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .ed{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:16px 0;border-top:1.5px solid var(--line)}
 .ed h3{font-size:18px}.ed p{font-size:15px}.ed small,.mute{color:var(--mute);font-size:14px}
-.ed .mini{width:64px;aspect-ratio:2/3;background:var(--line);align-self:start;overflow:hidden}.ed img{width:100%;height:100%;object-fit:cover;display:block}
+.mini{position:relative;width:64px;aspect-ratio:2/3;background:var(--line);align-self:start;overflow:hidden}
 .selo{font-weight:600;font-size:14px;color:var(--azul)}.selo.r{color:var(--bad)}
 #aviso{margin-top:10px;max-width:68ch}
 .anda{height:4px;margin-top:14px;background:var(--line);overflow:hidden}.anda::after{content:"";display:block;height:100%;width:35%;background:var(--azul);animation:a 1.6s ease-in-out infinite alternate}
@@ -100,8 +101,8 @@ main{padding-block:28px 72px}
 .ordem{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}.ordem select,.ordem button{width:auto;flex:1 1 150px;max-width:260px}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:26px 18px}
 .grade p{font-size:14px;line-height:1.35;margin-top:10px}
-.lista .l{display:grid;grid-template-columns:14px minmax(0,1fr);gap:2px 12px;width:100%;text-align:start;justify-content:start;border:0;border-top:1.5px solid var(--line);border-radius:0;background:none;font-weight:400;padding:12px 0}
-.lista i{grid-row:1/4;align-self:stretch;background:var(--p);border:1.5px solid var(--tinta)}.lista b{font-weight:600}.lista span{font-size:14px;color:var(--mute)}
+.lista .l{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;width:100%;text-align:start;justify-content:start;border:0;border-top:1.5px solid var(--line);border-radius:0;background:none;font-weight:400;padding:12px 0}
+.lista i{grid-row:1/4;width:44px;background:var(--p)}.lista b{font-weight:600}.lista span{font-size:14px;color:var(--mute)}
 .vazio{max-width:58ch;display:grid;gap:10px;padding-block:8px}
 #mais{margin:26px auto 0;display:flex}
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:16px;max-width:520px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;min-height:60px;background:var(--ink);color:var(--bg);border-radius:4px}
@@ -134,6 +135,7 @@ legend{font:400 19px/1.2 Bevan,Rockwell,serif;padding:0;margin-bottom:12px}
 .op label{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 8px;border:1.5px solid var(--ink);border-radius:4px;text-align:center;line-height:1.2;cursor:pointer}
 .op input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .op label:has(:checked){background:var(--azul);color:var(--on);border-color:var(--azul);font-weight:600}.op label:has(:focus-visible){outline:3px solid var(--azul);outline-offset:2px}
+.fcapa{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}.fcapa .bts{display:grid;gap:8px}.fcapa .btn,.fcapa .bts button{width:100%}#pCapa .capa{cursor:default;opacity:1}#pCapa b{font-size:14px}#opCapas{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}#opCapas button{width:100%;min-height:0;padding:0;border:0}
 #leituras{gap:12px}.leit{display:grid;gap:4px}.leit .op{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.leit .op label{font-size:14px;padding:4px 2px}
 .ano{display:grid;grid-template-columns:minmax(0,150px) minmax(0,auto);gap:12px;align-items:center;justify-content:start}
 .ano label{display:flex;gap:10px;align-items:center;min-height:46px;cursor:pointer}.ano [type=checkbox]{width:22px;height:22px;accent-color:var(--azul);margin:0;flex:none}
@@ -145,6 +147,12 @@ legend{font:400 19px/1.2 Bevan,Rockwell,serif;padding:0;margin-bottom:12px}
  <form id="ficha" novalidate>
   <header><h2 id="fT">Novo livro</h2><button type="button" id="bX">Fechar</button></header>
   <p class="nota" id="fFonte" hidden></p>
+  <div class="fcapa" id="fsCapa"><div id="pCapa"></div><div class="bts">
+   <p class="nota" id="cNota" role="status"></p>
+   <label class="btn" for="fCapa">Enviar foto</label><input class="vh" id="fCapa" type="file" accept="image/*">
+   <button type="button" id="cProc">Procurar capa</button>
+   <button type="button" class="plain" id="cAuto" hidden>Voltar à automática</button><button type="button" class="plain" id="cTira" hidden>Tirar a capa</button>
+  </div><div id="opCapas" hidden></div></div>
   <fieldset id="fsMeu"><legend>Nosso exemplar</legend>
    <div class="c"><span class="t" id="tAq">Como adquiri</span><div class="op" role="radiogroup" aria-labelledby="tAq" id="opAq"></div></div>
    <div class="c" id="cDet"><label for="f_detalhe" id="lDet">Detalhe</label><input id="f_detalhe"></div>
@@ -227,6 +235,36 @@ function repetido(b,menos){const i=isbn13(b.isbn);
  for(const l of livros)if(l.id!==menos&&i&&isbn13(l.isbn)===i)return'edicao';
  for(const l of livros)if(l.id!==menos&&b.titulo&&chave(l)===chave(b))return'obra';return''}
 
+/* capas: foto enviada > capa escolhida > capa pelo ISBN > imagem que veio da busca. O folheto de cordel é a reserva */
+const isbn10=i=>{if(!/^978\d{10}$/.test(i))return'';const b=i.slice(3,12),s=11-[...b].reduce((a,c,k)=>a+c*(10-k),0)%11;return b+(s===10?'X':s===11?'0':s)};
+const urlsIsbn=v=>{const i=isbn13(v);return i?[isbn10(i)&&`https://images-na.ssl-images-amazon.com/images/P/${isbn10(i)}.01._SCLZZZZZZZ_.jpg`,`https://covers.openlibrary.org/b/isbn/${i}-M.jpg?default=false`].filter(Boolean):[]};
+const estCapa=new Map(),fotos=new Map(),FOTO=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/,RAW=/^https:\/\/gist\.githubusercontent\.com\/[\w-]+\/([0-9a-f]{20,})\/raw\//;
+const listaCapas=b=>b.semCapa?[]:[...new Set([b.capaUrl,...urlsIsbn(b.isbn),b.img])].filter(u=>/^https:\/\//.test(u||'')&&estCapa.get(u)!=='x');
+const temCapa=b=>b.foto?.id?fotos.has(b.foto.id):estCapa.get(listaCapas(b)[0])==='ok';
+const imgCapa=b=>{if(b.foto?.id)return`<img class="foto" alt="" data-foto="${esc(b.foto.id)}" data-raw="${esc(b.foto.url||'')}"${fotos.has(b.foto.id)?` src="${fotos.get(b.foto.id)}"`:''}>`;
+ const l=listaCapas(b);return l.length?`<img class="foto" alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(l[0])}" data-l="${esc(JSON.stringify(l.slice(1)))}">`:''};
+function proxima(m){const u=m.getAttribute('src');if(!m.dataset.l){m.remove();return}estCapa.set(u,'x');const l=JSON.parse(m.dataset.l).filter(x=>estCapa.get(x)!=='x');if(!l.length){m.dispatchEvent(new CustomEvent('semcapa',{bubbles:true}));m.remove();return}m.dataset.l=JSON.stringify(l.slice(1));m.src=l[0]}
+document.addEventListener('error',e=>{if(e.target.matches?.('img.foto'))proxima(e.target)},true);
+document.addEventListener('load',e=>{const m=e.target;if(!m.matches?.('img.foto'))return;if(m.naturalWidth<20)return proxima(m);if(m.dataset.l)estCapa.set(m.getAttribute('src'),'ok');m.parentElement.classList.add('tem')},true);
+addEventListener('online',()=>{for(const[k,v]of estCapa)if(v==='x')estCapa.delete(k);pinta()});
+let banco=null;const abreBanco=()=>banco??=new Promise((ok,no)=>{const q=indexedDB.open('juliao',1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const noBanco=async(tipo,f)=>{const d=await abreBanco();return new Promise((ok,no)=>{const t=d.transaction('fotos',tipo),q=f(t.objectStore('fotos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const poeFoto=(id,d)=>{fotos.set(id,d);return noBanco('readwrite',o=>o.put(d,id)).then(()=>true,()=>false)};
+const buscando=new Map();
+function leFoto(id,raw){if(fotos.has(id))return Promise.resolve(fotos.get(id));if(buscando.has(id))return buscando.get(id);
+ const p=(async()=>{let d=await noBanco('readonly',o=>o.get(id)).catch(()=>null);if(!d&&RAW.test(raw||'')){const x=await fetch(raw);if(x.ok)d=(await x.text()).trim();if(d&&FOTO.test(d))poeFoto(id,d)}
+  if(!d||!FOTO.test(d))return'';fotos.set(id,d);return d})().catch(()=>'').finally(()=>buscando.delete(id));buscando.set(id,p);return p}
+function carregaFotos(){document.querySelectorAll('img[data-foto]:not([src])').forEach(async m=>{const d=await leFoto(m.dataset.foto,m.dataset.raw);if(d&&m.isConnected)m.src=d})}
+/* as fotos vão para um segundo Gist, um arquivo por capa, para a lista de livros continuar leve */
+async function sobeFotos(){let n=0,gid=cfg.capas||livros.map(b=>b.foto?.url?.match(RAW)?.[1]).find(Boolean)||'';
+ for(const b of livros.filter(b=>b.foto?.id&&!b.foto.url)){const id=b.foto.id,d=await leFoto(id);if(!d)continue;const nome=`capa-${id}.txt`,files={[nome]:{content:d}},h={...cab(),'Content-Type':'application/json'};
+  let x=gid&&await fetch('https://api.github.com/gists/'+gid,{method:'PATCH',headers:h,body:JSON.stringify({files})});
+  if(!x||x.status===404)x=await fetch('https://api.github.com/gists',{method:'POST',headers:h,body:JSON.stringify({description:'Julião, capas',public:false,files})});
+  if(!x.ok)throw falhaGit(x.status);const g=await x.json();gid=g.id;if(cfg.capas!==gid){cfg.capas=gid;grava(K_SYNC,cfg)}
+  const url=g.files?.[nome]?.raw_url||`https://gist.githubusercontent.com/${g.owner?.login}/${gid}/raw/${nome}`,at=todos.find(y=>y.id===b.id);
+  if(at?.foto?.id===id){todos=todos.map(y=>y===at?{...at,foto:{id,url},mod:novoMod(at.mod)}:y);guarda();n++}}
+ return n}
+
 /* dados: um registro por livro; a exclusão vira marca {id,excluido,mod}, para não voltar pelo outro aparelho */
 const novoMod=velho=>{const a=new Date().toISOString();return velho&&velho>=a?new Date(Date.parse(velho)+1).toISOString():a};
 function junta(a,b){const m=new Map(a.map(x=>[x.id,x]));let deB=false,deA=false;const ids=new Set();
@@ -257,14 +295,14 @@ function sinc(){const s=$('sinc');$('bCfg').textContent=cfg.gist?'Configurar':'S
  if(erroSinc&&!rodando&&cfg.gist){const b=document.createElement('button');b.type='button';b.className='plain';b.textContent='Tentar de novo';b.onclick=()=>sincroniza();s.append(b)}}
 async function sincroniza(){if(!cfg.gist||!cfg.token){sinc();return}if(rodando){denovo=true;return}
  rodando=true;erroSinc='';sinc();
- try{do{denovo=false;const r=await gistLe(),j=junta(todos,r);if(j.deB){todos=j.lista;guarda();pinta()}if(j.deA)await gistGrava()}while(denovo);
+ try{do{denovo=false;const r=await gistLe(),j=junta(todos,r);if(j.deB){todos=j.lista;guarda();pinta()}if(j.deA)await gistGrava();if(await sobeFotos())await gistGrava()}while(denovo);
   ultima=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
  catch(e){erroSinc=e instanceof TypeError?'Sem conexão com o GitHub.':e.message}
  finally{rodando=false;sinc()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincroniza()});addEventListener('online',()=>sincroniza());
 
 /* telas */
-const capa=(b,extra='')=>`<button type="button" class="capa" style="--p:${papel(b)}" ${extra}><span>${esc(b.autor)}</span><svg aria-hidden="true"><use href="#m${(hash(b.titulo)>>>4)%6}"/></svg><b lang="${/ingl/i.test(b.idioma||'')?'en':'pt'}">${esc(b.titulo)}</b></button>`;
+const capa=(b,extra='')=>`<button type="button" class="capa${temCapa(b)?' tem':''}" style="--p:${papel(b)}" ${extra}><span>${esc(b.autor)}</span><svg aria-hidden="true"><use href="#m${(hash(b.titulo)>>>4)%6}"/></svg><b lang="${/ingl/i.test(b.idioma||'')?'en':'pt'}">${esc(b.titulo)}</b>${imgCapa(b)}</button>`;
 const linhaEd=b=>[b.editora,b.anoEdicao].filter(Boolean).join(', ');
 const linhaMeu=b=>[AQ[b.aquisicao]?.[1],b.desde?'desde '+b.desde:''].filter(Boolean).join(' · ');
 const nomes=(b,v)=>Object.keys(GENTE).filter(k=>b[k]===v).map(k=>GENTE[k]).join(' e ');
@@ -288,10 +326,10 @@ function pinta(){
  else if(!v.length){L.className='';L.innerHTML=`<div class="vazio"><p>Nenhum livro da biblioteca combina com ${q?`“${esc(q)}”`:'esses filtros'}.</p></div>`}
  else{L.className=modo==='capas'?'grade':'lista';
   L.innerHTML=v.slice(0,limite).map(b=>modo==='capas'?`<div>${capa(b,`data-id="${esc(b.id)}"`)}<p>${[linhaEd(b)&&esc(linhaEd(b)),...[linhaMeu(b),linhaLer(b)].filter(Boolean).map(x=>`<span class="mute">${esc(x)}</span>`)].filter(Boolean).join('<br>')}</p></div>`
-   :`<button type="button" class="l" data-id="${esc(b.id)}"><i style="--p:${papel(b)}"></i><b>${esc(b.titulo)}</b><span>${esc([b.autor,linhaEd(b)].filter(Boolean).join(' · '))}</span><span>${esc([linhaMeu(b),linhaLer(b)||'Ninguém leu',b.local].filter(Boolean).join(' · '))}</span></button>`).join('')}
+   :`<button type="button" class="l" data-id="${esc(b.id)}"><i class="mini" style="--p:${papel(b)}">${imgCapa(b)}</i><b>${esc(b.titulo)}</b><span>${esc([b.autor,linhaEd(b)].filter(Boolean).join(' · '))}</span><span>${esc([linhaMeu(b),linhaLer(b)||'Ninguém leu',b.local].filter(Boolean).join(' · '))}</span></button>`).join('')}
  $('mais').hidden=v.length<=limite||!n;
  for(const k of['local','editora','idioma','genero','colecao'])$('dl_'+k).innerHTML=[...new Set(livros.map(b=>b[k]).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');
- sinc()}
+ sinc();carregaFotos()}
 
 /* ficha */
 $('opAq').innerHTML=Object.entries(AQ).map(([k,a])=>`<label><input type="radio" name="aq" value="${k}" id="aq_${k}">${a[0]}</label>`).join('');
@@ -300,30 +338,51 @@ const marca=n=>document.querySelector(`[name=${n}]:checked`)?.value||'';
 const poeMarca=(n,v)=>document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===(v||'')&&(n!=='aq'||!!v));
 function ajusta(){const a=marca('aq');$('cDet').hidden=!a||a==='julia';$('lDet').textContent=(AQ[a]?.[2]||'Detalhe')+' (opcional)';$('f_desde').disabled=$('f_naoLembro').checked;
  const v=$('f_isbn').value.trim(),n=$('nIsbn'),i=isbn13(v),r=i&&repetido({isbn:v},editando);
- n.className='nota'+(v&&!i||r==='edicao'?' err':'');n.textContent=!v?'':!i?'O dígito verificador não confere. Compare com a contracapa.':r==='edicao'?'Já existe um livro com este ISBN na biblioteca.':'ISBN válido.'}
+ n.className='nota'+(v&&!i||r==='edicao'?' err':'');n.textContent=!v?'':!i?'O dígito verificador não confere. Compare com a contracapa.':r==='edicao'?'Já existe um livro com este ISBN na biblioteca.':'ISBN válido.';mostraCapa()}
 function leFicha(){const o={aquisicao:marca('aq'),isbn:$('f_isbn').value.trim(),naoLembro:$('f_naoLembro').checked,desde:$('f_desde').value.trim()};
  for(const k in GENTE)o[k]=marca(k);for(const k of[...TXT,...NUM])o[k]=$('f_'+k).value.trim();return o}
 function enche(b){for(const k of[...TXT,...NUM,'isbn','desde'])$('f_'+k).value=b[k]??'';
  $('f_naoLembro').checked=!!b.naoLembro;poeMarca('aq',b.aquisicao);for(const k in GENTE)poeMarca(k,b[k]);ajusta()}
-function abre(b={},{id=null,f=null,daWeb=false}={}){editando=id;fonte=f;
+function abre(b={},{id=null,f=null,daWeb=false}={}){editando=id;fonte=f;buscaCapa?.abort();capaF={img:b.img||''};for(const k of['foto','capaUrl','semCapa'])if(b[k])capaF[k]=b[k];vistoF='';$('opCapas').hidden=true;$('cProc').disabled=false;
  $('fT').textContent=id?b.titulo:daWeb?'Confira e guarde':'Novo livro';enche(b);
  (daWeb||id)?$('fsMeu').after($('fsEd')):$('fsEd').after($('fsMeu'));
  const p=$('fFonte');p.hidden=!f?.nome;p.textContent='';
  if(f?.nome){p.append('Dados da edição vindos de ');const l=/^https:\/\//.test(f.url||''),a=document.createElement(l?'a':'span');a.textContent=f.nome;if(l){a.href=f.url;a.target='_blank';a.rel='noopener'}p.append(a,daWeb?'. Compare com o livro em mãos: tudo pode ser corrigido abaixo.':'.')}
  $('bApaga').hidden=!id;$('bSalva').textContent=id?'Salvar alterações':'Guardar na biblioteca';$('fErr').hidden=true;
  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+let capaF={},buscaCapa=null,vistoF='';
+const livroF=()=>({titulo:$('f_titulo').value,autor:$('f_autor').value,isbn:$('f_isbn').value,...capaF});
+function mostraCapa(){const b=livroF(),v=JSON.stringify(b);if(v===vistoF)return;vistoF=v;$('pCapa').innerHTML=capa(b,'tabindex="-1" disabled');carregaFotos();
+ const tem=!!b.foto?.id||listaCapas(b).length>0;$('cTira').hidden=!tem;$('cAuto').hidden=!(b.foto||b.semCapa||b.capaUrl)||!(urlsIsbn(b.isbn).length||b.img);
+ $('cNota').textContent=b.foto?'Foto enviada por vocês.':tem?'Se não for a capa certa, procure outra ou envie uma foto.':'Sem capa automática. Envie uma foto ou procure pelo título.'}
+$('pCapa').addEventListener('semcapa',()=>{vistoF='';setTimeout(mostraCapa)});
+const muda=n=>{capaF={img:capaF.img,...n};$('opCapas').hidden=true;mostraCapa()};
+$('cTira').onclick=()=>muda({semCapa:true});$('cAuto').onclick=()=>muda({});
+async function encolhe(f){const m=await createImageBitmap(f,{imageOrientation:'from-image'}),e=Math.min(1,480/m.width,720/m.height),c=document.createElement('canvas');c.width=Math.round(m.width*e);c.height=Math.round(m.height*e);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(m,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+$('fCapa').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('cNota').textContent='Preparando a foto…';
+ try{const d=await encolhe(f),id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);fotos.set(id,d);muda({foto:{id}})}catch{$('cNota').textContent='Não consegui abrir essa imagem. Tente outra, em JPG ou PNG.'}});
+$('cProc').onclick=async()=>{const b=livroF(),q=[b.titulo,b.autor.split(/[;/]/)[0]].join(' ').trim(),O=$('opCapas');if(!b.titulo.trim()){$('cNota').textContent='Preencha o título para procurar.';return}
+ buscaCapa?.abort();const c=buscaCapa=new AbortController();$('cProc').disabled=true;$('cNota').textContent='Procurando capas…';O.hidden=true;
+ const{l}=await porTitulo(q,c.signal);if(c.signal.aborted)return;$('cProc').disabled=false;
+ const us=[...new Set([...urlsIsbn(b.isbn),b.img,...l.flatMap(x=>[urlsIsbn(x.isbn)[0],x.img])])].filter(u=>u&&estCapa.get(u)!=='x').slice(0,18);
+ O.innerHTML=us.map((u,i)=>`<button type="button" class="mini" data-capa="${esc(u)}" aria-label="Usar a capa ${i+1}"><img class="foto" alt="" referrerpolicy="no-referrer" src="${esc(u)}" data-l="[]"></button>`).join('');O.hidden=!us.length;
+ $('cNota').textContent=us.length?'Toque na capa da edição de vocês.':'Nenhuma capa encontrada. Envie uma foto.'};
+$('opCapas').addEventListener('semcapa',e=>{const b=e.target.closest('button');setTimeout(()=>{b?.remove();if(!$('opCapas').children.length){$('opCapas').hidden=true;$('cNota').textContent='Nenhuma capa encontrada. Envie uma foto.'}})});
+$('opCapas').onclick=e=>{const b=e.target.closest('[data-capa]');if(b)muda({capaUrl:b.dataset.capa})};
 const erroF=t=>{$('fErr').textContent=t;$('fErr').hidden=false};
 $('ficha').addEventListener('input',ajusta);$('ficha').addEventListener('change',ajusta);
 $('f_desde').addEventListener('input',()=>{$('f_naoLembro').checked=false});
 $('f_naoLembro').addEventListener('change',e=>{if(e.target.checked)$('f_desde').value=''});
 $('bX').onclick=()=>$('dlg').close();
-$('ficha').addEventListener('submit',e=>{e.preventDefault();const o=leFicha(),ano=new Date().getFullYear();
+$('ficha').addEventListener('submit',async e=>{e.preventDefault();const o=leFicha(),ano=new Date().getFullYear();
  if(!o.titulo){erroF('Falta o título.');$('f_titulo').focus();return}
  if(o.desde&&!(/^\d{4}$/.test(o.desde)&&+o.desde>=1900&&+o.desde<=ano)){erroF(`“Tenho desde” precisa ser um ano entre 1900 e ${ano}.`);$('f_desde').focus();return}
  o.desde=o.desde?+o.desde:null;for(const k of NUM)o[k]=/^-?\d+$/.test(o[k])?+o[k]:null;
  if(o.aquisicao==='julia'||!o.aquisicao)o.detalhe='';o.isbn=isbn13(o.isbn)||o.isbn;
  const velho=editando&&livros.find(l=>l.id===editando);
- o.id=editando||Date.now().toString(36)+Math.random().toString(36).slice(2,8);o.criadoEm=velho?.criadoEm||new Date().toISOString();o.mod=novoMod(velho?.mod);o.fonte=fonte||null;
+ o.id=editando||Date.now().toString(36)+Math.random().toString(36).slice(2,8);o.criadoEm=velho?.criadoEm||new Date().toISOString();o.mod=novoMod(velho?.mod);o.fonte=fonte||null;Object.assign(o,capaF);
+ if(o.foto&&!o.foto.url&&!(await poeFoto(o.foto.id,fotos.get(o.foto.id)))&&!cfg.gist){erroF('O navegador não deixou guardar a foto. Configure a sincronização antes.');return}
  const novo=!editando;if(!poe(o)&&!cfg.gist){erroF('O navegador não deixou salvar. Configure a sincronização antes de continuar.');editando=o.id;return}
  $('dlg').close();if(novo){fechaWeb(true);const cam=veioDaCamera;veioDaCamera=false;avisa(`“${o.titulo}” entrou na biblioteca.`,cam?['Ler próximo',abreCam]:null)}else avisa('Alterações salvas.')});
 $('bApaga').onclick=()=>{const l=livros.find(x=>x.id===editando);if(!l)return;const m=novoMod(l.mod);poe({id:l.id,excluido:true,mod:m});$('dlg').close();
@@ -363,10 +422,9 @@ async function porTitulo(q,sig){const r=await Promise.allSettled([google(q,sig),
 function estado(t,anda,tit){$('web').hidden=false;$('aviso').textContent=t;$('anda').hidden=!anda;$('bFecha').textContent=anda?'Parar':'Fechar busca';if(tit)$('webT').textContent=tit;$('varal').hidden=true}
 function fechaWeb(limpa){ctl?.abort();ctl=null;eds=[];$('web').hidden=true;$('eds').innerHTML='';if(limpa)$('q').value='';limite=60;pinta()}
 function pintaEds(){$('eds').innerHTML=eds.map((b,i)=>{const r=repetido(b);
- return`<article class="ed"><div class="mini">${b.img?`<img src="${esc(b.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</div><div><h3>${esc(b.titulo)}</h3><p>${esc(b.autor)}</p><p>${esc([b.editora,b.anoEdicao,b.edicao,b.paginas&&b.paginas+' p.',b.formato,b.idioma].filter(Boolean).join(' · '))}</p>
+ return`<article class="ed"><div class="mini">${imgCapa(b)}</div><div><h3>${esc(b.titulo)}</h3><p>${esc(b.autor)}</p><p>${esc([b.editora,b.anoEdicao,b.edicao,b.paginas&&b.paginas+' p.',b.formato,b.idioma].filter(Boolean).join(' · '))}</p>
  <small>${b.isbn?'ISBN '+b.isbn:'Sem ISBN na fonte'} · ${/^https:\/\//.test(b.fonte.url)?`<a href="${esc(b.fonte.url)}" target="_blank" rel="noopener">${esc(b.fonte.nome)}</a>`:esc(b.fonte.nome)}</small>${r?`<div class="selo r">${r==='edicao'?'Esta edição já está na biblioteca':'Este título já está em outra ficha'}</div>`:''}</div>
- <button type="button" class="go" data-e="${i}">É a nossa edição</button></article>`}).join('');
- $('eds').querySelectorAll('img').forEach(m=>m.onerror=()=>m.remove())}
+ <button type="button" class="go" data-e="${i}">É a nossa edição</button></article>`}).join('')}
 const semFora=f=>f.length?` Sem resposta agora: ${f.join(' e ')}.`:'';
 async function procura(q){const i=isbn13(q);ctl?.abort();const c=ctl=new AbortController();eds=[];$('eds').innerHTML='';buscaIsbn=i;
  estado(i?'Consultando CBL, Google Books e Open Library.':'Consultando Google Books e Open Library.',true,'Procurando');
@@ -383,7 +441,7 @@ $('fBusca').addEventListener('submit',e=>{e.preventDefault();const q=$('q').valu
 $('bFecha').onclick=()=>fechaWeb();
 $('eds').onclick=async e=>{const t=e.target.closest('[data-e]');if(!t)return;let x=eds[t.dataset.e];
  if(x.isbn&&!buscaIsbn){t.disabled=true;t.textContent='Completando…';const lim=AbortSignal.timeout?.(6000),m=await Promise.allSettled([brasil(x.isbn,lim,'cbl'),brasil(x.isbn,lim)]);if(!t.isConnected)return;x=funde([x,...m.map(y=>y.value)]);t.disabled=false;t.textContent='É a nossa edição'}
- const{fonte:f,img,...d}=x;abre(d,{f,daWeb:true})};
+ const{fonte:f,...d}=x;abre(d,{f,daWeb:true})};
 $('bMao').onclick=()=>{const q=$('q').value.trim(),i=isbn13(q);abre(i?{isbn:i}:{titulo:visiveis().length?'':q})};
 
 /* leitor de código de barras: nativo onde existe, senão a biblioteca em lib/ */
@@ -418,7 +476,7 @@ $('fCfg').addEventListener('submit',async e=>{e.preventDefault();const token=$('
  if(!token&&google&&!g){cfg={...cfg,google};grava(K_SYNC,cfg);$('dCfg').close();return}
  if(!token){$('gMsg').textContent='Falta o token do GitHub.';return}if(g&&!id){$('gMsg').textContent='Esse ID não parece ser de um Gist.';return}
  if(rodando){$('gMsg').textContent='Espere a sincronização atual terminar.';return}
- $('gOk').disabled=true;$('gMsg').textContent='Conectando ao GitHub…';cfg={token,gist:id,google};
+ $('gOk').disabled=true;$('gMsg').textContent='Conectando ao GitHub…';cfg={token,gist:id,google,capas:id&&id===antes.gist?antes.capas:undefined};
  try{if(!id)await gistCria();else await gistLe();grava(K_SYNC,cfg);$('dCfg').close();await sincroniza();if(!erroSinc)avisa(id?'Biblioteca sincronizada.':'Gist criado e conectado.')}
  catch(x){cfg=antes;$('gMsg').textContent=x instanceof TypeError?'Sem conexão com o GitHub.':x.message}finally{$('gOk').disabled=false;sinc()}});
 
