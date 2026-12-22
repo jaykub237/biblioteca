@@ -24,6 +24,14 @@ Restrinja a chave ao endereço do site no console do Google.
 
 A primeira fonte manda e as outras preenchem os campos vazios. A ficha mostra a origem.
 
+## Notas, sinopses e sugestões
+
+- **Notas:** de 1 a 5, uma por pessoa. Só valem quando a pessoa marcou "Leu".
+- **Sinopses:** vêm da CBL (BrasilAPI) e, se faltar, do Google Books, que recusa rajadas; por isso as pausas.
+- **O que ler agora:** compara sinopse, gênero e autoria com os livros lidos, no próprio navegador, sem IA.
+  Nota alta pesa a favor; livro abandonado pesa contra e exclui a mesma autoria.
+  As descobertas vêm do Google Books, só de editoras da lista `CASAS` no código.
+
 ## Capas
 
 A capa é procurada pelo ISBN nos endereços de imagem da Amazon e, se faltar, na Open Library.

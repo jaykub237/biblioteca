@@ -94,7 +94,9 @@ img.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opaci
 </div></section>
 
 <style>
-main{padding-block:28px 72px}
+main{padding-block:20px 72px}.abas,.quem{display:flex;gap:8px;margin-bottom:22px}.quem{margin-block:14px}.abas button,.quem button{flex:0 1 210px}.abas [aria-pressed=true],.quem [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#avSin{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;font-size:15px}#avSin[hidden]{display:none}#avSin p{flex:1 1 240px}
+#pSug h3{margin:26px 0 4px;font-size:20px}#blD>.linha{margin-top:10px}#sSug{margin-top:10px}.sgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:0 28px}.sg{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1.5px solid var(--line);align-content:start}#pSug .sg h3{margin:0;font-size:17px}.sg p{font-size:15px}.sg .mini{width:84px;min-height:0;padding:0;border:0;border-radius:0}.sg details{margin-top:4px}.sg summary{min-height:32px;cursor:pointer;font-size:15px;font-weight:500}.sg details p{white-space:pre-line}.sg .linha{margin-top:8px;align-items:center;gap:6px 14px}.sg .linha button{flex:none;min-height:44px}.sg .linha a{font-size:15px;padding-block:10px}
 .filtros{display:flex;gap:8px;overflow-x:auto;padding:14px 3px 6px;margin-inline:-3px;scrollbar-width:none}
 .filtros button{flex:none;min-height:44px;font-weight:500}.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .filtros b{font-weight:600}
@@ -109,19 +111,30 @@ main{padding-block:28px 72px}
 #toast button{color:var(--bg);flex:none}
 </style>
 <main class="w">
+ <nav class="abas" aria-label="Seções"><button type="button" data-aba="livros" aria-pressed="true">Livros</button><button type="button" data-aba="sug" aria-pressed="false">O que ler agora</button></nav>
+ <div id="pLivros">
  <div class="cab"><h2 id="tot">Seus livros</h2><button type="button" class="plain" id="bCsv" hidden>Baixar planilha (CSV)</button></div>
+ <div id="avSin" hidden><p id="tSin" role="status"></p><button type="button" id="bSin">Buscar sinopses</button></div>
  <div id="ctrl" hidden>
   <div class="filtros" id="filtros" role="group" aria-label="Como adquiri"></div>
   <div class="ordem">
-   <label class="vh" for="sLer">Leitura</label><select id="sLer"><option value="">Toda leitura</option><option value="n">Ninguém leu</option><option value="jo">João leu</option><option value="ju">Julia leu</option><option value="2">Os dois leram</option><option value="njo">João não leu</option><option value="nju">Julia não leu</option><option value="l">Lendo agora</option><option value="a">Abandonado por alguém</option><option value="ajo">João abandonou</option><option value="aju">Julia abandonou</option></select>
+   <label class="vh" for="sLer">Leitura</label><select id="sLer"><option value="">Toda leitura</option><option value="n">Ninguém leu</option><option value="jo">João leu</option><option value="ju">Julia leu</option><option value="2">Os dois leram</option><option value="njo">João não leu</option><option value="nju">Julia não leu</option><option value="l">Lendo agora</option><option value="fn">Lido, falta nota</option><option value="a">Abandonado por alguém</option><option value="ajo">João abandonou</option><option value="aju">Julia abandonou</option></select>
    <label class="vh" for="sGen">Gênero</label><select id="sGen"><option value="">Todo gênero</option></select>
    <label class="vh" for="sEdi">Editora</label><select id="sEdi"><option value="">Toda editora</option></select>
-   <label class="vh" for="sOrd">Ordem</label><select id="sOrd"><option value="rec">Mais recentes</option><option value="tit">Título, A a Z</option><option value="aut">Autor, A a Z</option><option value="ant">Há mais tempo aqui</option><option value="pmenos">Menos páginas</option><option value="pmais">Mais páginas</option></select>
+   <label class="vh" for="sOrd">Ordem</label><select id="sOrd"><option value="rec">Mais recentes</option><option value="tit">Título, A a Z</option><option value="aut">Autor, A a Z</option><option value="ant">Há mais tempo aqui</option><option value="nota">Melhor avaliados</option><option value="pmenos">Menos páginas</option><option value="pmais">Mais páginas</option></select>
    <button type="button" id="bModo">Ver em lista</button><button type="button" class="plain" id="bLimpa" hidden>Limpar filtros</button>
   </div>
  </div>
  <div id="livros"><p class="mute">Abrindo a biblioteca…</p></div>
  <button type="button" id="mais" hidden>Mostrar mais</button>
+ </div>
+ <div id="pSug" hidden>
+  <h2>O que ler agora</h2>
+  <div class="quem" id="quemSug" role="group" aria-label="Sugestões para"><button type="button" data-quem="jo">João</button><button type="button" data-quem="ju">Julia</button><button type="button" data-quem="2">Os dois</button></div>
+  <p id="nSug" class="mute"></p>
+  <h3>Da estante de vocês</h3><div id="eSug" class="sgs"></div>
+  <div id="blD"><h3>Para descobrir</h3><p class="mute">Livros que vocês ainda não têm, encontrados no Google Books.</p><div class="linha"><button type="button" class="go" id="bSug">Procurar livros novos</button></div><p id="sSug" role="status"></p><div id="dSug" class="sgs"></div></div>
+ </div>
 </main>
 
 <style>
@@ -138,6 +151,7 @@ legend{font:400 19px/1.2 Bevan,Rockwell,serif;padding:0;margin-bottom:12px}
 .op input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .op label:has(:checked){background:var(--azul);color:var(--on);border-color:var(--azul);font-weight:600}.op label:has(:focus-visible){outline:3px solid var(--azul);outline-offset:2px}
 .fcapa{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}.fcapa .bts{display:grid;gap:8px}.fcapa .btn,.fcapa .bts button{width:100%}#pCapa .capa{cursor:default;opacity:1}#pCapa b{font-size:14px}#opCapas{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}#opCapas button{width:100%;min-height:0;padding:0;border:0}
+.sin{display:grid;gap:6px}.sin label{font-weight:500;font-size:15px}.sin button{justify-self:start}.sin .nota:empty{display:none}.est{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.est[hidden]{display:none}.est span{font-size:14px;margin-right:6px}.est button{min-height:44px;width:42px;padding:0;border:0;background:none;font-size:27px;line-height:1;color:var(--mute);opacity:.45}.est button.on{color:var(--azul);opacity:1}
 #leituras{gap:12px}.leit{display:grid;gap:4px}.leit .op{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.leit .op label{font-size:14px;padding:4px 2px}
 .ano{display:grid;grid-template-columns:minmax(0,150px) minmax(0,auto);gap:12px;align-items:center;justify-content:start}
 .ano label{display:flex;gap:10px;align-items:center;min-height:46px;cursor:pointer}.ano [type=checkbox]{width:22px;height:22px;accent-color:var(--azul);margin:0;flex:none}
@@ -155,6 +169,7 @@ legend{font:400 19px/1.2 Bevan,Rockwell,serif;padding:0;margin-bottom:12px}
    <button type="button" id="cProc">Procurar capa</button>
    <button type="button" class="plain" id="cAuto" hidden>Voltar à automática</button><button type="button" class="plain" id="cTira" hidden>Tirar a capa</button>
   </div><div id="opCapas" hidden></div></div>
+  <div class="sin"><label for="f_sinopse">Sinopse</label><textarea id="f_sinopse" rows="6"></textarea><p class="nota" id="nSin1" role="status"></p><button type="button" id="bSin1">Buscar sinopse</button></div>
   <fieldset id="fsMeu"><legend>Nosso exemplar</legend>
    <div class="c"><span class="t" id="tAq">Como adquiri</span><div class="op" role="radiogroup" aria-labelledby="tAq" id="opAq"></div></div>
    <div class="c" id="cDet"><label for="f_detalhe" id="lDet">Detalhe</label><input id="f_detalhe"></div>
@@ -213,7 +228,7 @@ const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const AQ={compra:['Compra','Comprado','Onde foi comprado'],presente:['Presente','Presente','Quem deu'],clube:['Clube de assinatura','Clube','Qual clube'],julia:['É da Julia','Da Julia','']};
 const LER={'':'Não leu',lendo:'Lendo',lido:'Leu',parei:'Abandonou'}, GENTE={lidoJoao:'João',lidoJulia:'Julia'};
-const TXT=['titulo','subtitulo','autor','tradutor','editora','edicao','idioma','formato','genero','colecao','local','notas','detalhe'], NUM=['anoEdicao','anoOriginal','paginas'];
+const TXT=['titulo','subtitulo','autor','tradutor','editora','edicao','idioma','formato','genero','colecao','local','notas','detalhe','sinopse'], NUM=['anoEdicao','anoOriginal','paginas'];
 const PAPEL=['#ffd94f','#9bd5f0','#aadd9f','#ffae69','#cfb8f2','#fff6ee'];
 /* o caderno de fichamentos vive na mesma origem (github.io): estas chaves não podem repetir as dele */
 const K_DADOS='juliao-dados', K_SYNC='juliao-sync', K_UI='juliao-ui', ARQ='livros.json';
@@ -319,13 +334,15 @@ const passa=(v,l)=>!v||(v==='-'?!l.length:l.some(x=>'k:'+x[0]===v));
 const SEL=['sLer','sEdi','sGen'];
 const linhaEd=b=>[b.editora,b.anoEdicao].filter(Boolean).join(', ');
 const linhaMeu=b=>[AQ[b.aquisicao]?.[1],b.desde?'desde '+b.desde:''].filter(Boolean).join(' · ');
-const nomes=(b,v)=>Object.keys(GENTE).filter(k=>b[k]===v).map(k=>GENTE[k]).join(' e ');
+const NOTA={lidoJoao:'notaJoao',lidoJulia:'notaJulia'};
+const nomes=(b,v)=>Object.keys(GENTE).filter(k=>b[k]===v).map(k=>GENTE[k]+(v==='lido'&&b[NOTA[k]]?' ★'+b[NOTA[k]]:'')).join(' e ');
+const media=b=>{const l=Object.keys(GENTE).filter(k=>b[k]==='lido'&&b[NOTA[k]]).map(k=>b[NOTA[k]]);return l.length?l.reduce((a,c)=>a+c,0)/l.length:0};
 const linhaLer=b=>[['lido','Lido por '],['lendo','Lendo: '],['parei','Abandonado por ']].map(([v,t])=>nomes(b,v)&&t+nomes(b,v)).filter(Boolean).join(' · ');
-const F={n:b=>b.lidoJoao!=='lido'&&b.lidoJulia!=='lido',jo:b=>b.lidoJoao==='lido',ju:b=>b.lidoJulia==='lido',2:b=>b.lidoJoao==='lido'&&b.lidoJulia==='lido',njo:b=>b.lidoJoao!=='lido',nju:b=>b.lidoJulia!=='lido',l:b=>b.lidoJoao==='lendo'||b.lidoJulia==='lendo',a:b=>b.lidoJoao==='parei'||b.lidoJulia==='parei',ajo:b=>b.lidoJoao==='parei',aju:b=>b.lidoJulia==='parei'};
+const F={n:b=>b.lidoJoao!=='lido'&&b.lidoJulia!=='lido',jo:b=>b.lidoJoao==='lido',ju:b=>b.lidoJulia==='lido',2:b=>b.lidoJoao==='lido'&&b.lidoJulia==='lido',njo:b=>b.lidoJoao!=='lido',nju:b=>b.lidoJulia!=='lido',l:b=>b.lidoJoao==='lendo'||b.lidoJulia==='lendo',fn:b=>Object.keys(GENTE).some(k=>b[k]==='lido'&&!b[NOTA[k]]),a:b=>b.lidoJoao==='parei'||b.lidoJulia==='parei',ajo:b=>b.lidoJoao==='parei',aju:b=>b.lidoJulia==='parei'};
 function visiveis(){
  const t=norm($('q').value).split(/\s+/).filter(Boolean),i=isbn13($('q').value),ler=$('sLer').value,edi=$('sEdi').value,gen=$('sGen').value,o=$('sOrd').value,cmp=(a,b)=>String(a||'').localeCompare(b||'','pt-BR');
  const v=livros.filter(b=>(!filtro||b.aquisicao===filtro)&&(!ler||F[ler](b))&&passa(edi,editorasDe(b))&&passa(gen,generosDe(b))&&(!t.length||(i&&isbn13(b.isbn)===i)||t.every(p=>textos.get(b.id).includes(p))));
- return v.sort(o==='pmenos'?(a,b)=>(a.paginas||1e9)-(b.paginas||1e9)||cmp(a.titulo,b.titulo):o==='pmais'?(a,b)=>(b.paginas||0)-(a.paginas||0)||cmp(a.titulo,b.titulo):o==='tit'?(a,b)=>cmp(a.titulo,b.titulo):o==='aut'?(a,b)=>cmp(a.autor,b.autor)||cmp(a.titulo,b.titulo):o==='ant'?(a,b)=>(a.desde||9999)-(b.desde||9999)||cmp(a.titulo,b.titulo):(a,b)=>cmp(b.criadoEm,a.criadoEm))}
+ return v.sort(o==='nota'?(a,b)=>media(b)-media(a)||cmp(a.titulo,b.titulo):o==='pmenos'?(a,b)=>(a.paginas||1e9)-(b.paginas||1e9)||cmp(a.titulo,b.titulo):o==='pmais'?(a,b)=>(b.paginas||0)-(a.paginas||0)||cmp(a.titulo,b.titulo):o==='tit'?(a,b)=>cmp(a.titulo,b.titulo):o==='aut'?(a,b)=>cmp(a.autor,b.autor)||cmp(a.titulo,b.titulo):o==='ant'?(a,b)=>(a.desde||9999)-(b.desde||9999)||cmp(a.titulo,b.titulo):(a,b)=>cmp(b.criadoEm,a.criadoEm))}
 function pinta(){
  menu('sEdi','Toda editora','Sem editora',editorasDe);menu('sGen','Todo gênero','Sem gênero',generosDe);
  const v=visiveis(),n=livros.length,q=$('q').value.trim(),comFiltro=!!filtro||SEL.some(i=>$(i).value),limpo=!q&&!comFiltro,porPag=/^p/.test($('sOrd').value),pag=b=>porPag?(b.paginas?b.paginas+' páginas':'Páginas não informadas'):'';
@@ -345,21 +362,24 @@ function pinta(){
    :`<button type="button" class="l" data-id="${esc(b.id)}"><i class="mini" style="--p:${papel(b)}">${imgCapa(b)}</i><b>${esc(b.titulo)}</b><span>${esc([b.autor,linhaEd(b),pag(b)].filter(Boolean).join(' · '))}</span><span>${esc([linhaMeu(b),linhaLer(b)||'Ninguém leu',b.local].filter(Boolean).join(' · '))}</span></button>`).join('')}
  $('mais').hidden=v.length<=limite||!n;
  for(const k of['local','editora','idioma','genero','colecao'])$('dl_'+k).innerHTML=[...new Set(livros.map(b=>b[k]).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');
- sinc();carregaFotos()}
+ sinc();carregaFotos();pintaSin();if(aba==='sug'&&!sugCtl)pintaSug()}
 
 /* ficha */
 $('opAq').innerHTML=Object.entries(AQ).map(([k,a])=>`<label><input type="radio" name="aq" value="${k}" id="aq_${k}">${a[0]}</label>`).join('');
-$('leituras').innerHTML='<span class="t">Já foi lido?</span>'+Object.entries(GENTE).map(([k,n])=>`<div class="leit"><span id="t_${k}">${n}</span><div class="op" role="radiogroup" aria-labelledby="t_${k}">${Object.entries(LER).map(([v,r])=>`<label><input type="radio" name="${k}" value="${v}" id="${k}_${v}">${r}</label>`).join('')}</div></div>`).join('');
+$('leituras').innerHTML='<span class="t">Já foi lido?</span>'+Object.entries(GENTE).map(([k,n])=>`<div class="leit"><span id="t_${k}">${n}</span><div class="op" role="radiogroup" aria-labelledby="t_${k}">${Object.entries(LER).map(([v,r])=>`<label><input type="radio" name="${k}" value="${v}" id="${k}_${v}">${r}</label>`).join('')}</div><div class="est" id="est_${k}" data-k="${k}" role="group" aria-label="Nota de ${n}" hidden><span>Nota de ${n}</span>${[1,2,3,4,5].map(i=>`<button type="button" data-n="${i}" aria-label="${i} de 5">★</button>`).join('')}</div></div>`).join('');
+let notaF={};
+function pintaNotas(){for(const k in GENTE){const e=$('est_'+k),n=notaF[NOTA[k]]||0;e.hidden=marca(k)!=='lido';e.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.n<=n);b.setAttribute('aria-pressed',+b.dataset.n===n)})}}
+$('leituras').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const c=NOTA[b.closest('.est').dataset.k],n=+b.dataset.n;notaF[c]=notaF[c]===n?null:n;pintaNotas()});
 const marca=n=>document.querySelector(`[name=${n}]:checked`)?.value||'';
 const poeMarca=(n,v)=>document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===(v||'')&&(n!=='aq'||!!v));
-function ajusta(){const a=marca('aq');$('cDet').hidden=!a||a==='julia';$('lDet').textContent=(AQ[a]?.[2]||'Detalhe')+' (opcional)';$('f_desde').disabled=$('f_naoLembro').checked;
+function ajusta(){pintaNotas();$('bSin1').hidden=!!$('f_sinopse').value.trim();const a=marca('aq');$('cDet').hidden=!a||a==='julia';$('lDet').textContent=(AQ[a]?.[2]||'Detalhe')+' (opcional)';$('f_desde').disabled=$('f_naoLembro').checked;
  const v=$('f_isbn').value.trim(),n=$('nIsbn'),i=isbn13(v),r=i&&repetido({isbn:v},editando);
  n.className='nota'+(v&&!i||r==='edicao'?' err':'');n.textContent=!v?'':!i?'O dígito verificador não confere. Compare com a contracapa.':r==='edicao'?'Já existe um livro com este ISBN na biblioteca.':'ISBN válido.';mostraCapa()}
 function leFicha(){const o={aquisicao:marca('aq'),isbn:$('f_isbn').value.trim(),naoLembro:$('f_naoLembro').checked,desde:$('f_desde').value.trim()};
  for(const k in GENTE)o[k]=marca(k);for(const k of[...TXT,...NUM])o[k]=$('f_'+k).value.trim();return o}
 function enche(b){for(const k of[...TXT,...NUM,'isbn','desde'])$('f_'+k).value=b[k]??'';
  $('f_naoLembro').checked=!!b.naoLembro;poeMarca('aq',b.aquisicao);for(const k in GENTE)poeMarca(k,b[k]);ajusta()}
-function abre(b={},{id=null,f=null,daWeb=false}={}){editando=id;fonte=f;buscaCapa?.abort();capaF={img:b.img||''};for(const k of['foto','capaUrl','semCapa'])if(b[k])capaF[k]=b[k];vistoF='';$('opCapas').hidden=true;$('cProc').disabled=false;
+function abre(b={},{id=null,f=null,daWeb=false}={}){editando=id;fonte=f;buscaCapa?.abort();capaF={img:b.img||''};for(const k of['foto','capaUrl','semCapa'])if(b[k])capaF[k]=b[k];vistoF='';$('opCapas').hidden=true;$('cProc').disabled=false;notaF={notaJoao:b.notaJoao||null,notaJulia:b.notaJulia||null};$('nSin1').textContent='';
  $('fT').textContent=id?b.titulo:daWeb?'Confira e guarde':'Novo livro';enche(b);
  (daWeb||id)?$('fsMeu').after($('fsEd')):$('fsEd').after($('fsMeu'));
  const p=$('fFonte');p.hidden=!f?.nome;p.textContent='';
@@ -386,6 +406,8 @@ $('cProc').onclick=async()=>{const b=livroF(),q=[b.titulo,b.autor.split(/[;/]/)[
  $('cNota').textContent=us.length?'Toque na capa da edição de vocês.':'Nenhuma capa encontrada. Envie uma foto.'};
 $('opCapas').addEventListener('semcapa',e=>{const b=e.target.closest('button');setTimeout(()=>{b?.remove();if(!$('opCapas').children.length){$('opCapas').hidden=true;$('cNota').textContent='Nenhuma capa encontrada. Envie uma foto.'}})});
 $('opCapas').onclick=e=>{const b=e.target.closest('[data-capa]');if(b)muda({capaUrl:b.dataset.capa})};
+$('bSin1').onclick=async()=>{const b=livroF(),eu=vistoF;if(!b.titulo.trim())return;$('bSin1').disabled=true;$('nSin1').textContent='Buscando…';const s=await sinopseDe(b,AbortSignal.timeout?.(15000)).catch(()=>null);$('bSin1').disabled=false;if(!$('dlg').open||vistoF!==eu||$('f_sinopse').value.trim()){$('nSin1').textContent='';return}
+ $('nSin1').textContent=s?'':s===null?'A busca falhou. Tente de novo em alguns minutos.':'Nenhuma base tem a sinopse. Você pode colar uma aqui.';if(s){$('f_sinopse').value=s;ajusta()}};
 const erroF=t=>{$('fErr').textContent=t;$('fErr').hidden=false};
 $('ficha').addEventListener('input',ajusta);$('ficha').addEventListener('change',ajusta);
 $('f_desde').addEventListener('input',()=>{$('f_naoLembro').checked=false});
@@ -397,7 +419,8 @@ $('ficha').addEventListener('submit',async e=>{e.preventDefault();const o=leFich
  o.desde=o.desde?+o.desde:null;for(const k of NUM)o[k]=/^-?\d+$/.test(o[k])?+o[k]:null;
  if(o.aquisicao==='julia'||!o.aquisicao)o.detalhe='';o.isbn=isbn13(o.isbn)||o.isbn;
  const velho=editando&&livros.find(l=>l.id===editando);
- o.id=editando||Date.now().toString(36)+Math.random().toString(36).slice(2,8);o.criadoEm=velho?.criadoEm||new Date().toISOString();o.mod=novoMod(velho?.mod);o.fonte=fonte||null;Object.assign(o,capaF);
+ o.id=editando||Date.now().toString(36)+Math.random().toString(36).slice(2,8);o.criadoEm=velho?.criadoEm||new Date().toISOString();o.mod=novoMod(velho?.mod);o.fonte=fonte||null;Object.assign(o,capaF);for(const k in GENTE)o[NOTA[k]]=o[k]==='lido'?notaF[NOTA[k]]||null:null;
+ if(velho)for(const k in velho)if(!(k in o)&&!['foto','capaUrl','semCapa','img'].includes(k))o[k]=velho[k];
  if(o.foto&&!o.foto.url&&!(await poeFoto(o.foto.id,fotos.get(o.foto.id)))&&!cfg.gist){erroF('O navegador não deixou guardar a foto. Configure a sincronização antes.');return}
  const novo=!editando;if(!poe(o)&&!cfg.gist){erroF('O navegador não deixou salvar. Configure a sincronização antes de continuar.');editando=o.id;return}
  $('dlg').close();if(novo){fechaWeb(true);const cam=veioDaCamera;veioDaCamera=false;avisa(`“${o.titulo}” entrou na biblioteca.`,cam?['Ler próximo',abreCam]:null)}else avisa('Alterações salvas.')});
@@ -411,25 +434,49 @@ const IDI={por:'Português',eng:'Inglês',spa:'Espanhol',fre:'Francês',fra:'Fra
 const ano4=s=>+(String(s??'').match(/\b(1[4-9]|20)\d{2}\b/)?.[0]||0)||null;
 const caixa=s=>{s=String(s??'').trim();return s.length>3&&s===s.toUpperCase()&&/[A-Z]{3}/.test(s)?s.toLowerCase().replace(/(^|[\s\-(“"'.])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/(\s)(De|Da|Do|Das|Dos|E|Em|Na|No|Nas|Nos|A|O|As|Os|Um|Uma|Por|Para|Com|Of|The|And|In)(?=\s)/g,(m,a,b)=>a+b.toLowerCase()):s};
 const forma=s=>{s=norm(s);return/ebook|e-book|kindle|digital|electronic/.test(s)?'Digital':/audio/.test(s)?'Audiolivro':/hard|dura/.test(s)?'Capa dura':/mass market|bolso|pocket/.test(s)?'Bolso':/paper|soft|brochura/.test(s)?'Brochura':''};
-const ficha=o=>{const b={};for(const k of TXT)b[k]=String(o[k]??'').trim();for(const k of NUM)b[k]=Number.isInteger(+o[k])&&+o[k]>0?+o[k]:null;b.genero=traduzGen(b.genero);b.isbn=isbn13(o.isbn)||'';b.img=/^https?:\/\//.test(o.img||'')?o.img.replace(/^http:/,'https:'):'';b.fonte=o.fonte;return b};
+const ficha=o=>{const b={};for(const k of TXT)b[k]=String(o[k]??'').trim();for(const k of NUM)b[k]=Number.isInteger(+o[k])&&+o[k]>0?+o[k]:null;b.genero=traduzGen(b.genero);if(o.gid)b.gid=String(o.gid);if(o.resumo)b.resumo=String(o.resumo);b.isbn=isbn13(o.isbn)||'';b.img=/^https?:\/\//.test(o.img||'')?o.img.replace(/^http:/,'https:'):'';b.fonte=o.fonte;return b};
 const pega=async(u,sig)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000),para=()=>c.abort();if(sig?.aborted)c.abort();sig?.addEventListener('abort',para);
  try{const r=await fetch(u,{signal:c.signal});if(r.status===404)return null;if(!r.ok)throw Object.assign(new Error('http'),{status:r.status});return await r.json()}finally{clearTimeout(t);sig?.removeEventListener('abort',para)}};
 const PROV={cbl:'CBL','mercado-editorial':'Mercado Editorial','open-library':'Open Library','google-books':'Google Books'};
 const brasil=async(i,sig,prov='')=>{const r=await pega('https://brasilapi.com.br/api/isbn/v1/'+i+(prov&&'?providers='+prov),sig);if(!r?.title)return null;
- return ficha({titulo:caixa(r.title),subtitulo:caixa(r.subtitle),autor:(r.authors||[]).map(caixa).join('; '),editora:caixa(r.publisher),anoEdicao:r.year,paginas:r.page_count,formato:forma(r.format),genero:(r.subjects||[]).slice(0,2).map(caixa).join('; '),isbn:i,img:r.cover_url,fonte:{nome:PROV[r.provider]||'BrasilAPI',url:''}})};
+ return ficha({titulo:caixa(r.title),subtitulo:caixa(r.subtitle),autor:(r.authors||[]).map(caixa).join('; '),editora:caixa(r.publisher),anoEdicao:r.year,paginas:r.page_count,formato:forma(r.format),sinopse:limpaTexto(r.synopsis),genero:(r.subjects||[]).slice(0,2).map(caixa).join('; '),isbn:i,img:r.cover_url,fonte:{nome:PROV[r.provider]||'BrasilAPI',url:''}})};
 const olIsbn=async(i,sig)=>{const r=(await pega(`https://openlibrary.org/api/books?bibkeys=ISBN:${i}&jscmd=data&format=json`,sig))?.['ISBN:'+i];if(!r?.title)return null;
  return ficha({titulo:r.title,subtitulo:r.subtitle,autor:(r.authors||[]).map(a=>a.name).join('; '),editora:r.publishers?.[0]?.name,anoEdicao:ano4(r.publish_date),paginas:r.number_of_pages,isbn:i,img:r.cover?.medium,fonte:{nome:'Open Library',url:r.url||''}})};
 /* o endereço de feeds do Google Books responde sem chave; com chave, usa a API e volta ao feed se ela falhar */
 const txt=v=>(Array.isArray(v)?v:v?[v]:[]).map(x=>String(x?.$t??'')).filter(Boolean);
-const googleFeed=async(q,sig)=>{const r=await pega(`https://www.google.com/books/feeds/volumes?alt=json&max-results=20&q=${encodeURIComponent(q)}`,sig);
+const googleFeed=async(q,sig,mais='')=>{const r=await pega(`https://www.google.com/books/feeds/volumes?alt=json&max-results=20${mais}&q=${encodeURIComponent(q)}`,sig);
  return(r?.feed?.entry||[]).map(e=>{const t=txt(e.dc$title),f=txt(e.dc$format),l=e.link||[],id=txt(e.dc$identifier).find(x=>/^[\w-]{12}$/.test(x))||'',rel=x=>l.find(y=>String(y.rel).endsWith(x))?.href||'';
-  return ficha({titulo:t[0]||txt(e.title)[0],subtitulo:t.slice(1).join(': '),autor:txt(e.dc$creator).join('; '),editora:txt(e.dc$publisher)[0],anoEdicao:ano4(txt(e.dc$date)[0]),paginas:f.map(x=>x.match(/^(\d+) pages/)?.[1]).find(Boolean),idioma:IDI[String(txt(e.dc$language)[0]||'').slice(0,2)],formato:rel('#buylink')||rel('/buylink')?'Digital':'',isbn:txt(e.dc$identifier).map(x=>isbn13(x.replace(/^ISBN:/,''))).find(Boolean),img:rel('/thumbnail'),fonte:{nome:'Google Books',url:id?'https://books.google.com/books?id='+encodeURIComponent(id):''}})}).filter(b=>b.titulo)};
+  return ficha({gid:id,resumo:limpaTexto(txt(e.dc$description)[0]),genero:txt(e.dc$subject)[0],titulo:t[0]||txt(e.title)[0],subtitulo:t.slice(1).join(': '),autor:txt(e.dc$creator).join('; '),editora:txt(e.dc$publisher)[0],anoEdicao:ano4(txt(e.dc$date)[0]),paginas:f.map(x=>x.match(/^(\d+) pages/)?.[1]).find(Boolean),idioma:IDI[String(txt(e.dc$language)[0]||'').slice(0,2)],formato:rel('#buylink')||rel('/buylink')?'Digital':'',isbn:txt(e.dc$identifier).map(x=>isbn13(x.replace(/^ISBN:/,''))).find(Boolean),img:rel('/thumbnail'),fonte:{nome:'Google Books',url:id?'https://books.google.com/books?id='+encodeURIComponent(id):''}})}).filter(b=>b.titulo)};
 const google=async(q,sig)=>cfg.google?googleApi(q,sig).catch(()=>googleFeed(q,sig)):googleFeed(q,sig);
 const googleApi=async(q,sig)=>{const r=await pega(`https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&country=BR&q=${encodeURIComponent(q)}${cfg.google?'&key='+encodeURIComponent(cfg.google):''}`,sig);
  return(r?.items||[]).map(({id,volumeInfo:v={},saleInfo:s})=>ficha({titulo:v.title,subtitulo:v.subtitle,autor:(v.authors||[]).join('; '),editora:v.publisher,anoEdicao:ano4(v.publishedDate),paginas:v.pageCount,idioma:IDI[String(v.language||'').slice(0,2)],genero:v.categories?.[0],formato:s?.isEbook?'Digital':'',isbn:v.industryIdentifiers?.find(x=>x.type==='ISBN_13')?.identifier||v.industryIdentifiers?.find(x=>x.type==='ISBN_10')?.identifier,img:v.imageLinks?.thumbnail,fonte:{nome:'Google Books',url:'https://books.google.com/books?id='+encodeURIComponent(id)}})).filter(b=>b.titulo)};
 const olBusca=async(q,sig)=>{const r=await pega(`https://openlibrary.org/search.json?limit=4&lang=pt&fields=key,title,author_name,first_publish_year&q=${encodeURIComponent(q)}`,sig);
  const l=await Promise.allSettled((r?.docs||[]).filter(d=>/^\/works\/OL\w+$/.test(d.key)).map(async d=>((await pega(`https://openlibrary.org${d.key}/editions.json?limit=100`,sig))?.entries||[]).map(e=>ficha({titulo:e.title||d.title,subtitulo:e.subtitle,autor:(d.author_name||[]).slice(0,4).join('; '),editora:e.publishers?.[0],anoEdicao:ano4(e.publish_date),anoOriginal:d.first_publish_year,edicao:e.edition_name,paginas:e.number_of_pages,formato:forma(e.physical_format),colecao:e.series?.[0],idioma:IDI[e.languages?.[0]?.key?.split('/').pop()],isbn:e.isbn_13?.[0]||e.isbn_10?.[0],img:e.covers?.[0]>0?`https://covers.openlibrary.org/b/id/${e.covers[0]}-M.jpg`:'',fonte:{nome:'Open Library',url:'https://openlibrary.org'+e.key}}))));
  return l.flatMap(x=>x.status==='fulfilled'?x.value:[])};
+/* sinopse: CBL primeiro; se faltar, a página do volume no Google Books. O Google recusa rajadas, por isso as pausas */
+const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+const limpaTexto=s=>{const d=new DOMParser().parseFromString(String(s||'').replace(/<br\s*\/?>|<\/p>/gi,'\n'),'text/html').body.textContent;return d.replace(/[ \t\u00a0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,4000)};
+const mesmoTitulo=(a,b)=>{const f=x=>norm(x).replace(/[^a-z0-9]+/g,' ').trim(),x=f(a),y=f(b);return!!x&&!!y&&(x===y||x.startsWith(y+' ')||y.startsWith(x+' '))};
+const volume=async(id,sig)=>{const r=await pega('https://www.google.com/books/feeds/volumes/'+encodeURIComponent(id)+'?alt=json',sig),e=r?.entry||r||{};return limpaTexto(txt(e['dc$description'])[0])};
+async function sinopseDe(b,sig,{cbl=true}={}){const i=isbn13(b.isbn);
+ if(cbl&&i){const r=await brasil(i,sig).catch(()=>null);if(r?.sinopse.length>80)return r.sinopse}
+ const tit=String(b.titulo||'').split(/ [-–] |:/)[0].trim(),aut=String(b.autor||'').split(/[;/]/)[0].trim();if(!tit)return'';
+ const l=(await googleFeed(`intitle:"${tit}"${aut?` inauthor:"${aut}"`:''}`,sig)).filter(x=>x.gid&&x.resumo.length>60&&x.idioma==='Português'&&mesmoTitulo(x.titulo,tit));
+ if(!l.length)return'';await pausa(700);const v=await volume(l[0].gid,sig).catch(()=>'');return v.length>l[0].resumo.length?v:l[0].resumo}
+let sinCtl=null;
+const semSinopse=()=>livros.filter(b=>!b.sinopse&&!(ui.semSin||[]).includes(b.id));
+function pintaSin(){const n=semSinopse().length,c=$('avSin');c.hidden=!sinCtl&&!n&&!c.dataset.fim;if(sinCtl)return;
+ $('bSin').hidden=!n;$('bSin').textContent='Buscar sinopses';if(!c.dataset.fim)$('tSin').textContent=n===1?'1 livro está sem sinopse.':`${n} livros estão sem sinopse.`}
+async function completaSinopses(){if(sinCtl){sinCtl.abort();return}const c=sinCtl=new AbortController(),l=semSinopse();let ok=0,erros=0,seguidos=0;const nada=[];delete $('avSin').dataset.fim;$('bSin').textContent='Parar';
+ for(const[k,b]of l.entries()){if(c.signal.aborted||seguidos>=4)break;$('tSin').textContent=`Buscando sinopses: ${k+1} de ${l.length}. ${b.titulo}`;
+  try{const s=await sinopseDe(b,c.signal);seguidos=0;if(c.signal.aborted)break;const at=todos.find(y=>y.id===b.id);
+   if(s&&at&&!at.excluido&&!at.sinopse){todos=todos.map(y=>y===at?{...at,sinopse:s,mod:novoMod(at.mod)}:y);guarda();ok++}else if(!s)nada.push(b)}catch{erros++;seguidos++}
+  await pausa(900)}
+ const parou=c.signal.aborted;sinCtl=null;if(nada.length){ui.semSin=[...new Set([...(ui.semSin||[]),...nada.map(b=>b.id)])];grava(K_UI,ui)}
+ $('avSin').dataset.fim=1;$('tSin').textContent=(ok===1?'1 sinopse encontrada.':`${ok} sinopses encontradas.`)+(nada.length?` Sem sinopse nas bases: ${nada.map(b=>b.titulo).join('; ')}.`:'')+(erros?' Algumas consultas falharam; tente de novo mais tarde.':parou?' Busca interrompida.':'');
+ pinta();if(ok)sincroniza()}
+$('bSin').onclick=completaSinopses;
+
 /* junta as fontes de uma mesma edição: a primeira manda, as outras preenchem o que falta */
 function funde(l){l=l.filter(Boolean);if(!l.length)return null;const b={...l[0]},f=[l[0].fonte];
  for(const x of l.slice(1)){let usou=false;for(const k of[...TXT,...NUM,'img'])if(!b[k]&&x[k]){b[k]=x[k];usou=true}if(usou&&!f.some(y=>y.nome===x.fonte.nome))f.push(x.fonte)}
@@ -463,8 +510,11 @@ $('fBusca').addEventListener('submit',e=>{e.preventDefault();const q=$('q').valu
  procura(q)});
 $('bFecha').onclick=()=>fechaWeb();
 $('eds').onclick=async e=>{const t=e.target.closest('[data-e]');if(!t)return;let x=eds[t.dataset.e];
- if(x.isbn&&!buscaIsbn){t.disabled=true;t.textContent='Completando…';const lim=AbortSignal.timeout?.(6000),m=await Promise.allSettled([brasil(x.isbn,lim,'cbl'),brasil(x.isbn,lim)]);if(!t.isConnected)return;x=funde([x,...m.map(y=>y.value)]);t.disabled=false;t.textContent='É a nossa edição'}
- const{fonte:f,...d}=x;abre(d,{f,daWeb:true})};
+ t.disabled=true;t.textContent='Completando…';const lim=AbortSignal.timeout?.(9000);
+ if(x.isbn&&!buscaIsbn){const m=await Promise.allSettled([brasil(x.isbn,lim,'cbl'),brasil(x.isbn,lim)]);x=funde([x,...m.map(y=>y.value)])}
+ if(!x.sinopse){let v=x.gid?await volume(x.gid,lim).catch(()=>''):'';if(v.length<80)v=await sinopseDe(x,lim,{cbl:false}).catch(()=>'');x={...x,sinopse:v}}
+ if(!t.isConnected)return;t.disabled=false;t.textContent='É a nossa edição';
+ const{fonte:f,gid,resumo,...d}=x;abre(d,{f,daWeb:true})};
 $('bMao').onclick=()=>{const q=$('q').value.trim(),i=isbn13(q);abre(i?{isbn:i}:{titulo:visiveis().length?'':q})};
 
 /* leitor de código de barras: nativo onde existe, senão a biblioteca em lib/ */
@@ -512,11 +562,70 @@ $('bLimpa').onclick=()=>{filtro='';for(const i of SEL)$(i).value='';limite=60;pi
 $('sOrd').onchange=()=>{ui.ordem=$('sOrd').value;grava(K_UI,ui);pinta()};
 $('bModo').onclick=()=>{ui.modo=modo=modo==='capas'?'lista':'capas';grava(K_UI,ui);pinta()};
 $('mais').onclick=()=>{limite+=60;pinta()};
-const COL=[['titulo','Título'],['subtitulo','Subtítulo'],['autor','Autoria'],['tradutor','Tradução'],['editora','Editora'],['anoEdicao','Ano da edição'],['edicao','Nº da edição'],['anoOriginal','Ano da obra original'],['isbn','ISBN'],['paginas','Páginas'],['idioma','Idioma'],['formato','Formato'],['genero','Gênero'],['colecao','Coleção'],['aquisicao','Aquisição'],['detalhe','Detalhe da aquisição'],['desde','Tenho desde'],['lidoJoao','João'],['lidoJulia','Julia'],['local','Onde está'],['notas','Anotações']];
+const COL=[['titulo','Título'],['subtitulo','Subtítulo'],['autor','Autoria'],['tradutor','Tradução'],['editora','Editora'],['anoEdicao','Ano da edição'],['edicao','Nº da edição'],['anoOriginal','Ano da obra original'],['isbn','ISBN'],['paginas','Páginas'],['idioma','Idioma'],['formato','Formato'],['genero','Gênero'],['colecao','Coleção'],['aquisicao','Aquisição'],['detalhe','Detalhe da aquisição'],['desde','Tenho desde'],['lidoJoao','João'],['lidoJulia','Julia'],['notaJoao','Nota do João'],['notaJulia','Nota da Julia'],['local','Onde está'],['notas','Anotações'],['sinopse','Sinopse']];
 const val=(b,k)=>k==='aquisicao'?AQ[b[k]]?.[0]||'':k in GENTE?LER[b[k]||'']:k==='desde'?b.desde||(b.naoLembro?'Não lembro':''):b[k]??'';
 $('bCsv').onclick=()=>{const cel=x=>{let s=String(x);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
  const t='\ufeff'+[COL.map(c=>cel(c[1])),...livros.map(b=>COL.map(c=>cel(val(b,c[0]))))].map(r=>r.join(';')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='juliao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+/* o que ler: compara sinopse, gênero e autoria com o que cada um leu. Roda no navegador, sem IA */
+const PARADAS=new Set('para como mais mas pela pelo pelas pelos entre sobre quando onde quem qual quais este esta estes estas esse essa esses essas isso isto aquele aquela seus suas dele dela deles delas nosso nossa ainda apenas tambem depois antes desde ate cada todo toda todos todas outro outra outros outras muito muita muitos muitas mesmo mesma seja sera sido estar esta estao tinha tem ter foram eram fosse pode podem porque enquanto assim agora aqui nunca sempre livro livros autor autora autores obra obras leitor leitores leitura edicao historia historias romance escrita escrito publicado publicada anos vida vidas mundo grande novo nova primeiro primeira bestseller sucesso premio vencedor traducao pagina paginas partir atraves alem dentro contra durante segundo tudo nada algo alguem ninguem parte forma vez vezes dois duas tres maior melhor new york times with from that this and the uma uns umas dos das nos nas num numa com sem por que nao sao ser era seu sua lhe ela ele elas eles voce'.split(' '));
+const palavras=s=>norm(s).split(/[^a-z]+/).filter(p=>p.length>3&&!PARADAS.has(p));
+const raiz=p=>p.replace(/(mente|coes|cao|oes|ais|eis|os|as|es|a|o|e|s)$/,'').slice(0,8);
+const vetor=(b,extra)=>{const m=new Map(),poe=(t,w)=>{for(const p of palavras(t)){const r=raiz(p);if(r.length>2)m.set(r,(m.get(r)||0)+w)}};poe(b.sinopse||b.resumo||'',1);poe(b.subtitulo||'',1);poe(b.titulo||'',1);poe(traduzGen(b.genero),2);return m};
+const autores=b=>String(b.autor||'').split(/[;/]/).map(a=>norm(a).replace(/[^a-z ]/g,'').trim()).filter(a=>a.length>3);
+function pesa(vs){const df=new Map();for(const v of vs)for(const k of v.keys())df.set(k,(df.get(k)||0)+1);const N=vs.length;
+ return v=>{const o=new Map();let s=0;for(const[k,f]of v){const w=(1+Math.log(f))*Math.log(1+N/(df.get(k)||1));o.set(k,w);s+=w*w}s=Math.sqrt(s)||1;for(const[k,w]of o)o.set(k,w/s);return o}}
+const cos=(a,b)=>{let s=0;const[x,y]=a.size<b.size?[a,b]:[b,a];for(const[k,w]of x)s+=w*(y.get(k)||0);return s};
+const CAMPO={jo:['lidoJoao','notaJoao','João'],ju:['lidoJulia','notaJulia','Julia']};
+/* gosto de uma pessoa: nota pesa mais; lido sem nota conta pouco; abandonado conta contra */
+const gosto=q=>{const[l,n]=CAMPO[q];return livros.map(b=>({b,w:b[l]==='lido'?(b[n]?(b[n]-2.5)/2.5:.5):b[l]==='parei'?-.6:0})).filter(x=>x.w)};
+function pontua(cands,q){const g=gosto(q),base=[...livros,...cands].map(vetor),tf=pesa(base),vg=g.map(x=>tf(vetor(x.b))),outro=q==='jo'?'ju':'jo';
+ const bons=new Set(g.filter(x=>x.w>0).flatMap(x=>autores(x.b))),ruins=new Set(g.filter(x=>x.w<0).flatMap(x=>autores(x.b)).filter(a=>!bons.has(a)));
+ return cands.map(c=>{const a=autores(c);if(a.some(x=>ruins.has(x)))return{c,p:-1,m:''};const v=tf(vetor(c));let p=0,top=null;
+  g.forEach((x,i)=>{const s=cos(v,vg[i])*x.w;p+=s;if(x.w>0&&(!top||s>top.s))top={s,b:x.b}});let m=top&&top.s>.012?`Tem temas em comum com “${top.b.titulo}”`:'';
+  const doAutor=g.filter(x=>x.w>0&&autores(x.b).some(y=>a.includes(y))).sort((x,y)=>y.w-x.w)[0];if(doAutor){p+=.35*doAutor.w+.1;m=`De quem escreveu “${doAutor.b.titulo}”`}
+  const no=c[CAMPO[outro][1]];if(no>=4){p+=.12*(no-3);m=`${CAMPO[outro][2]} deu nota ${no}`+(m?'. '+m:'')}else if(no&&no<=2)p-=.15;return{c,p,m}})}
+function junto(cands,quem){if(quem!=='2')return pontua(cands,quem);const a=pontua(cands,'jo'),b=pontua(cands,'ju');return a.map((x,i)=>{const y=b[i];return{c:x.c,p:Math.min(x.p,y.p)<0&&(x.p<=-1||y.p<=-1)?-1:(x.p+y.p)/2+Math.min(x.p,y.p)/2,m:[x.m&&'João: '+x.m,y.m&&'Julia: '+y.m].filter(Boolean).join('. ')}})}
+const campos=q=>q==='2'?['lidoJoao','lidoJulia']:[CAMPO[q][0]];
+const lidosDe=q=>(q==='2'?['jo','ju']:[q]).map(x=>gosto(x).filter(y=>y.w>0).length);
+const daEstante=q=>junto(livros.filter(b=>campos(q).every(k=>!b[k])),q).filter(x=>x.p>.01).sort((a,b)=>b.p-a.p).slice(0,6);
+/* descobertas: outros livros de quem agradou e temas parecidos, só de editoras conhecidas, para fugir de autopublicação e resumos escolares */
+const CASAS=/\b(companhia das letras|companhia de bolso|penguin|alfaguara|suma|paralela|objetiva|seguinte|fontanar|todavia|record|bertrand|best ?seller|rosa dos tempos|jose olympio|civilizacao brasileira|paz e? terra|verus|galera|intrinseca|rocco|globo|biblioteca azul|principium|aleph|arqueiro|sextante|planeta|tusquets|critica|minotauro|harpercollins|boitempo|ubu|autentica|gutenberg|vestigio|nova fronteira|zahar|darkside|morro branco|faro|antofagica|carambaia|editora 34|l&pm|fosforo|ayine|relicario|dublinense|tordesilhas|alaude|elefante|bazar do tempo|cobogo|martins fontes|novo seculo|astral cultural|universo dos livros|nemo|iluminuras|estacao liberdade|hedra|male|pallas|n-1|perspectiva|unesp|mundareu|moinhos|patua|jandaira|quina|excelsior|trama|veneta|cosac|contexto|imprensa oficial|instante|editora nos|rua do sabao|tag)\b/;
+const RESUMO=/\b(analise|resumo|guia|fichas?|estudo de|summary|workbook|box|kit|colecao completa|trecho|degustacao)\b/;
+let sug=le('juliao-sug',{}),quemSug=ui.quem||'jo',sugCtl=null;
+const assina=q=>(q==='2'?['jo','ju']:[q]).map(x=>gosto(x).map(y=>y.b.id+y.w.toFixed(1)).sort().join()).join('|');
+function termos(b){const tf=pesa(livros.map(vetor)),v=tf(vetor(b)),s=b.sinopse||b.resumo||'';
+ const m=new Map();for(const p of s.split(/[^\p{L}]+/u)){const n=norm(p);if(n.length>4&&!PARADAS.has(n)&&!/^\p{Lu}/u.test(p))m.set(raiz(n),m.get(raiz(n))||p.toLowerCase())}
+ return[...m].map(([r,p])=>[v.get(r)||0,p]).sort((x,y)=>y[0]-x[0]).slice(0,2).map(x=>x[1])}
+const FICCAO=/ficcao|romance|literatura|suspense|conto|distopia|misterio/;
+async function descobre(){const q=quemSug;if(sugCtl){sugCtl.abort();return}const c=sugCtl=new AbortController(),g=(q==='2'?[...gosto('jo'),...gosto('ju')]:gosto(q)).filter(x=>x.w>0).sort((a,b)=>b.w-a.w);
+ const vistos=new Set(),as=[],ts=[];for(const x of g){const a=String(x.b.autor).split(/[;/]/)[0].trim();if(a&&!vistos.has(norm(a))&&as.length<5){vistos.add(norm(a));as.push(`inauthor:"${a}"`)}}
+ const jaT=new Set();for(const x of g){if(ts.length>=4||jaT.has(x.b.id))continue;jaT.add(x.b.id);const t=termos(x.b);if(t.length>1)ts.push((FICCAO.test(norm(x.b.genero))||!x.b.genero?'subject:fiction ':'')+t.join(' '))}
+ const qs=[...as,...ts],achados=new Map();let falhas=0;pintaSug();
+ for(const[k,s]of qs.entries()){if(c.signal.aborted)break;$('sSug').textContent=`Procurando livros: ${k+1} de ${qs.length}.`;
+  try{for(const b of await googleFeed(s,c.signal,'&lr=pt')){const ed=norm(b.editora);if(b.idioma!=='Português'||b.resumo.length<80||RESUMO.test(norm(b.titulo+' '+b.subtitulo))||!CASAS.test(ed)||/harlequin/.test(ed)||!b.autor)continue;const h=norm(b.titulo).replace(/[^a-z0-9]/g,'');if(!achados.has(h))achados.set(h,b)}}catch{falhas++}
+  await pausa(900)}
+ const parou=c.signal.aborted;sugCtl=null;const l=[...achados.values()].filter(b=>!livros.some(x=>mesmoTitulo(x.titulo,b.titulo)&&autores(x).some(a=>autores(b).includes(a))||x.isbn&&x.isbn===b.isbn));
+ const n=new Map(),fim=[];for(const x of junto(l,q).filter(x=>x.p>.01).sort((a,b)=>b.p-a.p)){const a=autores(x.c)[0]||'';if((n.get(a)||0)>=2||fim.length>=16)continue;n.set(a,(n.get(a)||0)+1);fim.push({...x.c,motivo:x.m})}
+ if(!parou&&(fim.length||falhas<qs.length)){sug[q]={quando:Date.now(),de:assina(q),l:fim};grava('juliao-sug',sug)}
+ pintaSug(parou?'Busca interrompida.':falhas===qs.length?'O Google Books não respondeu. Tente de novo em alguns minutos.':!fim.length?'Nada novo desta vez. Mais livros lidos e notas ajudam.':'')}
+const cartao=(b,m,at)=>`<article class="sg"><button type="button" class="mini" ${at} aria-label="Abrir ${esc(b.titulo)}">${imgCapa(b)}</button><div><h3>${esc(b.titulo)}</h3><p>${esc([String(b.autor).split(';').slice(0,2).join(','),b.anoEdicao].filter(Boolean).join(', '))}</p>${m?`<p class="selo">${esc(m)}</p>`:''}${b.sinopse||b.resumo?`<details><summary>Sinopse</summary><p>${esc(b.sinopse||b.resumo)}</p></details>`:''}`;
+function pintaSug(msg=''){const q=quemSug,nom=q==='2'?'vocês dois':CAMPO[q][2],lid=lidosDe(q),est=daEstante(q),s=sug[q],nao=new Set(ui.naoSug||[]),d=(s?.l||[]).filter(b=>!nao.has(b.gid)&&!livros.some(x=>mesmoTitulo(x.titulo,b.titulo)&&autores(x).some(a=>autores(b).includes(a))));
+ document.querySelectorAll('[data-quem]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.quem===q));
+ const pouco=Math.min(...lid);$('nSug').textContent=!pouco?(q==='2'?'Para sugerir a vocês dois, cada um precisa ter ao menos um livro marcado como “Leu”.':`Marque os livros que ${nom} já leu para receber sugestões.`):pouco<5?`Ainda são poucas leituras marcadas (${q==='2'?`João ${lid[0]}, Julia ${lid[1]}`:lid[0]}). As sugestões melhoram com mais livros marcados e com notas.`:'';
+ $('nSug').hidden=pouco>=5;$('eSug').innerHTML=!pouco?'':est.length?est.map(x=>cartao(x.c,x.m,`data-id="${esc(x.c.id)}"`)+'</div></article>').join(''):'<p class="mute">Nenhum livro ainda não lido da estante combina com essas leituras.</p>';
+ $('dSug').innerHTML=d.map((b,i)=>cartao(b,b.motivo,`data-sg="${esc(b.gid)}"`)+`<div class="linha"><button type="button" data-sg="${esc(b.gid)}">Já temos</button><button type="button" class="plain" data-nao="${esc(b.gid)}">Não sugerir mais</button>${/^https:/.test(b.fonte?.url||'')?`<a href="${esc(b.fonte.url)}" target="_blank" rel="noopener">Ver no Google Books</a>`:''}</div></div></article>`).join('');
+ $('blD').hidden=!pouco;$('bSug').textContent=sugCtl?'Parar':d.length?'Procurar outra vez':'Procurar livros novos';if(!sugCtl)$('sSug').textContent=msg||(s&&s.de!==assina(q)?'As leituras ou notas mudaram desde a última busca. Procure outra vez para atualizar.':'')}
+$('bSug').onclick=descobre;
+$('quemSug').onclick=e=>{const b=e.target.closest('[data-quem]');if(!b||sugCtl)return;quemSug=ui.quem=b.dataset.quem;grava(K_UI,ui);pintaSug()};
+$('dSug').onclick=async e=>{const n=e.target.closest('[data-nao]'),t=e.target.closest('[data-sg]');
+ if(n){ui.naoSug=[...(ui.naoSug||[]),n.dataset.nao].slice(-300);grava(K_UI,ui);pintaSug()}
+ else if(t){const x=(sug[quemSug]?.l||[]).find(b=>b.gid===t.dataset.sg);if(!x)return;const{fonte:f,motivo,gid,...d}=x;abre(d,{f,daWeb:true})}};
+let aba='livros';
+function mudaAba(a){aba=a;for(const b of document.querySelectorAll('[data-aba]'))b.setAttribute('aria-pressed',b.dataset.aba===a);$('pLivros').hidden=a!=='livros';$('pSug').hidden=a!=='sug';if(a==='sug')pintaSug()}
+document.querySelector('.abas').onclick=e=>{const b=e.target.closest('[data-aba]');if(b)mudaAba(b.dataset.aba)};
+$('q').addEventListener('input',()=>{if(aba!=='livros')mudaAba('livros')});
+
 indexa();pinta();sincroniza();
 }
 </script>
