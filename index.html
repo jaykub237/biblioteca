@@ -7,7 +7,7 @@
 <meta name="description" content="Julião, uma biblioteca pessoal: busca por ISBN, título ou código de barras e ficha de cada exemplar.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: blob:; media-src blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://brasilapi.com.br https://openlibrary.org https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: blob:; media-src blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://brasilapi.com.br https://openlibrary.org https://www.googleapis.com https://www.google.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' fill='%23f7a3bb'/%3E%3Crect x='8' y='5' width='16' height='22' fill='none' stroke='%231a1416' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%231a1416'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=Work+Sans:wght@400;500;600&display=swap">
 <style>
@@ -403,7 +403,13 @@ const brasil=async(i,sig,prov='')=>{const r=await pega('https://brasilapi.com.br
  return ficha({titulo:caixa(r.title),subtitulo:caixa(r.subtitle),autor:(r.authors||[]).map(caixa).join('; '),editora:caixa(r.publisher),anoEdicao:r.year,paginas:r.page_count,formato:forma(r.format),genero:(r.subjects||[]).slice(0,2).map(caixa).join('; '),isbn:i,img:r.cover_url,fonte:{nome:PROV[r.provider]||'BrasilAPI',url:''}})};
 const olIsbn=async(i,sig)=>{const r=(await pega(`https://openlibrary.org/api/books?bibkeys=ISBN:${i}&jscmd=data&format=json`,sig))?.['ISBN:'+i];if(!r?.title)return null;
  return ficha({titulo:r.title,subtitulo:r.subtitle,autor:(r.authors||[]).map(a=>a.name).join('; '),editora:r.publishers?.[0]?.name,anoEdicao:ano4(r.publish_date),paginas:r.number_of_pages,isbn:i,img:r.cover?.medium,fonte:{nome:'Open Library',url:r.url||''}})};
-const google=async(q,sig)=>{const r=await pega(`https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&country=BR&q=${encodeURIComponent(q)}${cfg.google?'&key='+encodeURIComponent(cfg.google):''}`,sig);
+/* o endereço de feeds do Google Books responde sem chave; com chave, usa a API e volta ao feed se ela falhar */
+const txt=v=>(Array.isArray(v)?v:v?[v]:[]).map(x=>String(x?.$t??'')).filter(Boolean);
+const googleFeed=async(q,sig)=>{const r=await pega(`https://www.google.com/books/feeds/volumes?alt=json&max-results=20&q=${encodeURIComponent(q)}`,sig);
+ return(r?.feed?.entry||[]).map(e=>{const t=txt(e.dc$title),f=txt(e.dc$format),l=e.link||[],id=txt(e.dc$identifier).find(x=>/^[\w-]{12}$/.test(x))||'',rel=x=>l.find(y=>String(y.rel).endsWith(x))?.href||'';
+  return ficha({titulo:t[0]||txt(e.title)[0],subtitulo:t.slice(1).join(': '),autor:txt(e.dc$creator).join('; '),editora:txt(e.dc$publisher)[0],anoEdicao:ano4(txt(e.dc$date)[0]),paginas:f.map(x=>x.match(/^(\d+) pages/)?.[1]).find(Boolean),idioma:IDI[String(txt(e.dc$language)[0]||'').slice(0,2)],formato:rel('#buylink')||rel('/buylink')?'Digital':'',isbn:txt(e.dc$identifier).map(x=>isbn13(x.replace(/^ISBN:/,''))).find(Boolean),img:rel('/thumbnail'),fonte:{nome:'Google Books',url:id?'https://books.google.com/books?id='+encodeURIComponent(id):''}})}).filter(b=>b.titulo)};
+const google=async(q,sig)=>cfg.google?googleApi(q,sig).catch(()=>googleFeed(q,sig)):googleFeed(q,sig);
+const googleApi=async(q,sig)=>{const r=await pega(`https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&country=BR&q=${encodeURIComponent(q)}${cfg.google?'&key='+encodeURIComponent(cfg.google):''}`,sig);
  return(r?.items||[]).map(({id,volumeInfo:v={},saleInfo:s})=>ficha({titulo:v.title,subtitulo:v.subtitle,autor:(v.authors||[]).join('; '),editora:v.publisher,anoEdicao:ano4(v.publishedDate),paginas:v.pageCount,idioma:IDI[String(v.language||'').slice(0,2)],genero:v.categories?.[0],formato:s?.isEbook?'Digital':'',isbn:v.industryIdentifiers?.find(x=>x.type==='ISBN_13')?.identifier||v.industryIdentifiers?.find(x=>x.type==='ISBN_10')?.identifier,img:v.imageLinks?.thumbnail,fonte:{nome:'Google Books',url:'https://books.google.com/books?id='+encodeURIComponent(id)}})).filter(b=>b.titulo)};
 const olBusca=async(q,sig)=>{const r=await pega(`https://openlibrary.org/search.json?limit=4&lang=pt&fields=key,title,author_name,first_publish_year&q=${encodeURIComponent(q)}`,sig);
  const l=await Promise.allSettled((r?.docs||[]).filter(d=>/^\/works\/OL\w+$/.test(d.key)).map(async d=>((await pega(`https://openlibrary.org${d.key}/editions.json?limit=100`,sig))?.entries||[]).map(e=>ficha({titulo:e.title||d.title,subtitulo:e.subtitle,autor:(d.author_name||[]).slice(0,4).join('; '),editora:e.publishers?.[0],anoEdicao:ano4(e.publish_date),anoOriginal:d.first_publish_year,edicao:e.edition_name,paginas:e.number_of_pages,formato:forma(e.physical_format),colecao:e.series?.[0],idioma:IDI[e.languages?.[0]?.key?.split('/').pop()],isbn:e.isbn_13?.[0]||e.isbn_10?.[0],img:e.covers?.[0]>0?`https://covers.openlibrary.org/b/id/${e.covers[0]}-M.jpg`:'',fonte:{nome:'Open Library',url:'https://openlibrary.org'+e.key}}))));
@@ -416,8 +422,9 @@ async function porIsbn(i,sig){const r=await Promise.allSettled([brasil(i,sig,'cb
  return{b:funde(r.map(x=>x.value)),fora:[r[0].status==='rejected'&&r[1].status==='rejected'&&'BrasilAPI',r[2].status==='rejected'&&'Google Books',r[3].status==='rejected'&&'Open Library'].filter(Boolean)}}
 async function porTitulo(q,sig){const r=await Promise.allSettled([google(q,sig),olBusca(q,sig)]),m=new Map(),pal=norm(q).split(/\s+/).filter(p=>p.length>2);
  for(const b of r.flatMap(x=>x.value||[])){const k=b.isbn||[chave(b),norm(b.editora),b.anoEdicao].join('|');m.set(k,m.has(k)?funde([m.get(k),b]):b)}
+ const casa=b=>pal.filter(p=>norm(b.titulo+' '+b.subtitulo+' '+b.autor).includes(p)).length,melhor=Math.max(0,...[...m.values()].map(casa));
  const nota=b=>pal.filter(p=>norm(b.titulo+' '+b.subtitulo+' '+b.autor).includes(p)).length*4+(b.idioma==='Português'||/^97[89](85|65)/.test(b.isbn)?6:0)+(b.isbn?2:0)+(b.editora?1:0)+(b.paginas?1:0)-(b.formato==='Digital'?2:0);
- return{l:[...m.values()].map(b=>[nota(b),b]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]),fora:[r[0].status==='rejected'&&'Google Books',r[1].status==='rejected'&&'Open Library'].filter(Boolean)}}
+ return{l:[...m.values()].filter(b=>casa(b)>=Math.max(melhor-1,Math.ceil(melhor/2))).map(b=>[nota(b),b]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]),fora:[r[0].status==='rejected'&&'Google Books',r[1].status==='rejected'&&'Open Library'].filter(Boolean)}}
 
 function estado(t,anda,tit){$('web').hidden=false;$('aviso').textContent=t;$('anda').hidden=!anda;$('bFecha').textContent=anda?'Parar':'Fechar busca';if(tit)$('webT').textContent=tit;$('varal').hidden=true}
 function fechaWeb(limpa){ctl?.abort();ctl=null;eds=[];$('web').hidden=true;$('eds').innerHTML='';if(limpa)$('q').value='';limite=60;pinta()}
@@ -429,11 +436,11 @@ const semFora=f=>f.length?` Sem resposta agora: ${f.join(' e ')}.`:'';
 async function procura(q){const i=isbn13(q);ctl?.abort();const c=ctl=new AbortController();eds=[];$('eds').innerHTML='';buscaIsbn=i;
  estado(i?'Consultando CBL, Google Books e Open Library.':'Consultando Google Books e Open Library.',true,'Procurando');
  if(i){const{b,fora}=await porIsbn(i,c.signal);if(ctl!==c)return;
-  if(b){eds=[b];estado('Confira com o livro em mãos.'+semFora(fora),false,'Edição encontrada');pintaEds()}
+  if(b){eds=[b];estado('Confira com o livro em mãos.',false,'Edição encontrada');pintaEds()}
   else{estado((fora.length===3?'Nenhuma base respondeu. Confira a conexão e tente de novo.':'Nenhuma base tem esse ISBN.'+semFora(fora)+' Tente pelo título ou cadastre à mão; o ISBN já vai preenchido.'),false,'Não encontrado')}
   return}
  const{l,fora}=await porTitulo(q,c.signal);if(ctl!==c)return;eds=l;
- if(l.length){estado('Escolha a edição que está na sua mão. Se não aparecer, procure pelo ISBN.'+semFora(fora),false,l.length===1?'1 edição encontrada':`${l.length} edições encontradas`);pintaEds()}
+ if(l.length){estado('Escolha a edição que está na sua mão. Se não aparecer, ou se a de vocês for impressa e aqui constar “Digital”, procure pelo ISBN.',false,l.length===1?'1 edição encontrada':`${l.length} edições encontradas`);pintaEds()}
  else estado(fora.length===2?'Nenhuma base respondeu. Confira a conexão e tente de novo.':'Nada encontrado.'+semFora(fora)+' Tente pelo ISBN ou cadastre à mão.',false,'Nenhuma edição encontrada')}
 $('fBusca').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();veioDaCamera=false;if(!q){$('q').focus();return}$('q').blur();
  const d=limpaIsbn(q);if(/^[\d\sXx-]+$/.test(q)&&(d.length===10||d.length===13)&&!isbn13(q)){eds=[];$('eds').innerHTML='';estado('Esse ISBN tem algum número trocado: o dígito verificador não confere. Compare com a contracapa.',false,'Confira o ISBN');return}

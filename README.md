@@ -14,13 +14,13 @@ o ID e o token são guardados só no `localStorage` de cada navegador.
 4. Deixar o ID do Gist em branco na primeira vez: a página cria o Gist.
    Nos outros aparelhos, colar o mesmo ID.
 
-A chave do Google Books é opcional. Sem ela, o Google costuma recusar parte das buscas.
+A chave do Google Books é opcional. Sem ela, a página usa o endereço antigo de feeds do Google Books, que responde sem chave mas pode ser desligado um dia.
 Restrinja a chave ao endereço do site no console do Google.
 
 ## De onde vêm os dados
 
 - **ISBN e código de barras:** BrasilAPI (CBL e outras), Google Books e Open Library.
-- **Título e autor:** Google Books e Open Library.
+- **Título e autor:** Google Books e Open Library. Uma basta: se a outra cair, a busca continua.
 
 A primeira fonte manda e as outras preenchem os campos vazios. A ficha mostra a origem.
 
