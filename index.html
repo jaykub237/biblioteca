@@ -98,9 +98,9 @@ main{padding-block:28px 72px}
 .filtros{display:flex;gap:8px;overflow-x:auto;padding:14px 3px 6px;margin-inline:-3px;scrollbar-width:none}
 .filtros button{flex:none;min-height:44px;font-weight:500}.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .filtros b{font-weight:600}
-.ordem{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}.ordem select,.ordem button{width:auto;flex:1 1 150px;max-width:260px}
+.ordem{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin:8px 0 22px}.ordem select{text-overflow:ellipsis}.ordem select.on{border-color:var(--azul);box-shadow:inset 0 0 0 1px var(--azul);font-weight:600}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:26px 18px}
-.grade p{font-size:14px;line-height:1.35;margin-top:10px}
+.grade p b{font-weight:600;overflow-wrap:anywhere}.grade p{font-size:14px;line-height:1.35;margin-top:10px}
 .lista .l{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;width:100%;text-align:start;justify-content:start;border:0;border-top:1.5px solid var(--line);border-radius:0;background:none;font-weight:400;padding:12px 0}
 .lista i{grid-row:1/4;width:44px;background:var(--p)}.lista b{font-weight:600}.lista span{font-size:14px;color:var(--mute)}
 .vazio{max-width:58ch;display:grid;gap:10px;padding-block:8px}
@@ -113,9 +113,11 @@ main{padding-block:28px 72px}
  <div id="ctrl" hidden>
   <div class="filtros" id="filtros" role="group" aria-label="Como adquiri"></div>
   <div class="ordem">
-   <label class="vh" for="sLer">Leitura</label><select id="sLer"><option value="">Toda leitura</option><option value="n">Ninguém leu</option><option value="jo">João leu</option><option value="ju">Julia leu</option><option value="2">Os dois leram</option><option value="njo">João não leu</option><option value="nju">Julia não leu</option><option value="l">Lendo agora</option></select>
-   <label class="vh" for="sOrd">Ordem</label><select id="sOrd"><option value="rec">Cadastro mais recente</option><option value="tit">Título, A a Z</option><option value="aut">Autor, A a Z</option><option value="ant">Há mais tempo comigo</option></select>
-   <button type="button" id="bModo">Ver em lista</button>
+   <label class="vh" for="sLer">Leitura</label><select id="sLer"><option value="">Toda leitura</option><option value="n">Ninguém leu</option><option value="jo">João leu</option><option value="ju">Julia leu</option><option value="2">Os dois leram</option><option value="njo">João não leu</option><option value="nju">Julia não leu</option><option value="l">Lendo agora</option><option value="a">Abandonado por alguém</option><option value="ajo">João abandonou</option><option value="aju">Julia abandonou</option></select>
+   <label class="vh" for="sGen">Gênero</label><select id="sGen"><option value="">Todo gênero</option></select>
+   <label class="vh" for="sEdi">Editora</label><select id="sEdi"><option value="">Toda editora</option></select>
+   <label class="vh" for="sOrd">Ordem</label><select id="sOrd"><option value="rec">Mais recentes</option><option value="tit">Título, A a Z</option><option value="aut">Autor, A a Z</option><option value="ant">Há mais tempo aqui</option><option value="pmenos">Menos páginas</option><option value="pmais">Mais páginas</option></select>
+   <button type="button" id="bModo">Ver em lista</button><button type="button" class="plain" id="bLimpa" hidden>Limpar filtros</button>
   </div>
  </div>
  <div id="livros"><p class="mute">Abrindo a biblioteca…</p></div>
@@ -303,17 +305,31 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincroniza
 
 /* telas */
 const capa=(b,extra='')=>`<button type="button" class="capa${temCapa(b)?' tem':''}" style="--p:${papel(b)}" ${extra}><span>${esc(b.autor)}</span><svg aria-hidden="true"><use href="#m${(hash(b.titulo)>>>4)%6}"/></svg><b lang="${/ingl/i.test(b.idioma||'')?'en':'pt'}">${esc(b.titulo)}</b>${imgCapa(b)}</button>`;
+/* editora e gênero são texto livre: agrupa variações como "Todavia" e "Todavia Editora", "Fiction" e "Ficção" */
+const GEN={'fiction':'Ficção','juvenile fiction':'Ficção juvenil','young adult fiction':'Ficção juvenil','history':'História','political science':'Ciência política','social science':'Ciências sociais','philosophy':'Filosofia','psychology':'Psicologia','poetry':'Poesia','biography & autobiography':'Biografia','biography autobiography':'Biografia','literary criticism':'Crítica literária','literary collections':'Coletâneas literárias','business & economics':'Negócios e economia','nature':'Natureza','science':'Ciência','religion':'Religião','drama':'Teatro','comics & graphic novels':'Quadrinhos','art':'Arte','education':'Educação','law':'Direito','self-help':'Autoajuda','cooking':'Culinária','travel':'Viagem','true crime':'Crimes reais','music':'Música','computers':'Computação','technology & engineering':'Tecnologia e engenharia','foreign language study':'Estudo de idiomas','language arts & disciplines':'Linguagem','medical':'Medicina','health & fitness':'Saúde'};
+const traduzGen=g=>String(g||'').split(/\s*;\s*/).map(x=>GEN[norm(x)]||x).filter(Boolean).join('; ');
+const umaVez=l=>[...new Map(l.map(x=>[x[0],x])).values()];
+const editorasDe=b=>b.editora?[[norm(b.editora).replace(/\b(editora|editorial|edicoes|ltda|livros)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim()||norm(b.editora),b.editora.trim()]]:[];
+const generosDe=b=>umaVez(traduzGen(b.genero).split(';').map(x=>x.trim()).filter(Boolean).map(x=>[norm(x),x]));
+/* menus de editora e gênero; só redesenha se mudou, para não fechar um menu aberto */
+function menu(id,todosR,semR,de){const m=new Map();let sem=0;for(const b of livros){const l=de(b);if(!l.length)sem++;for(const[k,r]of l){const g=m.get(k)||{n:0,r};g.n++;if(r.length<g.r.length)g.r=r;m.set(k,g)}}
+ const s=$(id),v=s.value,h=`<option value="">${todosR}</option>`+[...m].sort((a,b)=>a[1].r.localeCompare(b[1].r,'pt-BR')).map(([k,g])=>`<option value="k:${esc(k)}">${esc(g.r)} (${g.n})</option>`).join('')+(sem&&m.size?`<option value="-">${semR} (${sem})</option>`:'');
+ if(menu[id]!==h){menu[id]=h;s.innerHTML=h;s.value=v;if(s.selectedIndex<0)s.value=''}}
+const passa=(v,l)=>!v||(v==='-'?!l.length:l.some(x=>'k:'+x[0]===v));
+const SEL=['sLer','sEdi','sGen'];
 const linhaEd=b=>[b.editora,b.anoEdicao].filter(Boolean).join(', ');
 const linhaMeu=b=>[AQ[b.aquisicao]?.[1],b.desde?'desde '+b.desde:''].filter(Boolean).join(' · ');
 const nomes=(b,v)=>Object.keys(GENTE).filter(k=>b[k]===v).map(k=>GENTE[k]).join(' e ');
 const linhaLer=b=>[['lido','Lido por '],['lendo','Lendo: '],['parei','Abandonado por ']].map(([v,t])=>nomes(b,v)&&t+nomes(b,v)).filter(Boolean).join(' · ');
-const F={n:b=>b.lidoJoao!=='lido'&&b.lidoJulia!=='lido',jo:b=>b.lidoJoao==='lido',ju:b=>b.lidoJulia==='lido',2:b=>b.lidoJoao==='lido'&&b.lidoJulia==='lido',njo:b=>b.lidoJoao!=='lido',nju:b=>b.lidoJulia!=='lido',l:b=>b.lidoJoao==='lendo'||b.lidoJulia==='lendo'};
+const F={n:b=>b.lidoJoao!=='lido'&&b.lidoJulia!=='lido',jo:b=>b.lidoJoao==='lido',ju:b=>b.lidoJulia==='lido',2:b=>b.lidoJoao==='lido'&&b.lidoJulia==='lido',njo:b=>b.lidoJoao!=='lido',nju:b=>b.lidoJulia!=='lido',l:b=>b.lidoJoao==='lendo'||b.lidoJulia==='lendo',a:b=>b.lidoJoao==='parei'||b.lidoJulia==='parei',ajo:b=>b.lidoJoao==='parei',aju:b=>b.lidoJulia==='parei'};
 function visiveis(){
- const t=norm($('q').value).split(/\s+/).filter(Boolean),i=isbn13($('q').value),ler=$('sLer').value,o=$('sOrd').value,cmp=(a,b)=>String(a||'').localeCompare(b||'','pt-BR');
- const v=livros.filter(b=>(!filtro||b.aquisicao===filtro)&&(!ler||F[ler](b))&&(!t.length||(i&&isbn13(b.isbn)===i)||t.every(p=>textos.get(b.id).includes(p))));
- return v.sort(o==='tit'?(a,b)=>cmp(a.titulo,b.titulo):o==='aut'?(a,b)=>cmp(a.autor,b.autor)||cmp(a.titulo,b.titulo):o==='ant'?(a,b)=>(a.desde||9999)-(b.desde||9999)||cmp(a.titulo,b.titulo):(a,b)=>cmp(b.criadoEm,a.criadoEm))}
+ const t=norm($('q').value).split(/\s+/).filter(Boolean),i=isbn13($('q').value),ler=$('sLer').value,edi=$('sEdi').value,gen=$('sGen').value,o=$('sOrd').value,cmp=(a,b)=>String(a||'').localeCompare(b||'','pt-BR');
+ const v=livros.filter(b=>(!filtro||b.aquisicao===filtro)&&(!ler||F[ler](b))&&passa(edi,editorasDe(b))&&passa(gen,generosDe(b))&&(!t.length||(i&&isbn13(b.isbn)===i)||t.every(p=>textos.get(b.id).includes(p))));
+ return v.sort(o==='pmenos'?(a,b)=>(a.paginas||1e9)-(b.paginas||1e9)||cmp(a.titulo,b.titulo):o==='pmais'?(a,b)=>(b.paginas||0)-(a.paginas||0)||cmp(a.titulo,b.titulo):o==='tit'?(a,b)=>cmp(a.titulo,b.titulo):o==='aut'?(a,b)=>cmp(a.autor,b.autor)||cmp(a.titulo,b.titulo):o==='ant'?(a,b)=>(a.desde||9999)-(b.desde||9999)||cmp(a.titulo,b.titulo):(a,b)=>cmp(b.criadoEm,a.criadoEm))}
 function pinta(){
- const v=visiveis(),n=livros.length,q=$('q').value.trim(),limpo=!q&&!filtro&&!$('sLer').value;
+ menu('sEdi','Toda editora','Sem editora',editorasDe);menu('sGen','Todo gênero','Sem gênero',generosDe);
+ const v=visiveis(),n=livros.length,q=$('q').value.trim(),comFiltro=!!filtro||SEL.some(i=>$(i).value),limpo=!q&&!comFiltro,porPag=/^p/.test($('sOrd').value),pag=b=>porPag?(b.paginas?b.paginas+' páginas':'Páginas não informadas'):'';
+ $('bLimpa').hidden=!comFiltro;for(const i of SEL)$(i).classList.toggle('on',!!$(i).value);
  $('ctrl').hidden=!n;$('bCsv').hidden=!n;
  $('tot').textContent=!n?'Os livros':limpo?`${n} ${n===1?'livro':'livros'}`:`${v.length} de ${n} livros`;
  $('filtros').innerHTML=[['','Todos'],...Object.entries(AQ).map(([k,a])=>[k,a[0]])].map(([k,r])=>`<button type="button" data-f="${k}" aria-pressed="${filtro===k}">${r} <b>${k?livros.filter(b=>b.aquisicao===k).length:n}</b></button>`).join('');
@@ -325,8 +341,8 @@ function pinta(){
  if(!n){L.className='';L.innerHTML='<div class="vazio"><h3>O varal está esperando o primeiro livro</h3><p>Pegue o que estiver mais perto e toque em “Ler código”, ou digite o título ou o ISBN lá em cima.</p></div>'}
  else if(!v.length){L.className='';L.innerHTML=`<div class="vazio"><p>Nenhum livro da biblioteca combina com ${q?`“${esc(q)}”`:'esses filtros'}.</p></div>`}
  else{L.className=modo==='capas'?'grade':'lista';
-  L.innerHTML=v.slice(0,limite).map(b=>modo==='capas'?`<div>${capa(b,`data-id="${esc(b.id)}"`)}<p>${[linhaEd(b)&&esc(linhaEd(b)),...[linhaMeu(b),linhaLer(b)].filter(Boolean).map(x=>`<span class="mute">${esc(x)}</span>`)].filter(Boolean).join('<br>')}</p></div>`
-   :`<button type="button" class="l" data-id="${esc(b.id)}"><i class="mini" style="--p:${papel(b)}">${imgCapa(b)}</i><b>${esc(b.titulo)}</b><span>${esc([b.autor,linhaEd(b)].filter(Boolean).join(' · '))}</span><span>${esc([linhaMeu(b),linhaLer(b)||'Ninguém leu',b.local].filter(Boolean).join(' · '))}</span></button>`).join('')}
+  L.innerHTML=v.slice(0,limite).map(b=>modo==='capas'?`<div>${capa(b,`data-id="${esc(b.id)}"`)}<p>${[`<b>${esc(b.titulo)}</b>${b.anoEdicao?', '+esc(b.anoEdicao):''}`,...[pag(b),linhaMeu(b),linhaLer(b)].filter(Boolean).map(x=>`<span class="mute">${esc(x)}</span>`)].filter(Boolean).join('<br>')}</p></div>`
+   :`<button type="button" class="l" data-id="${esc(b.id)}"><i class="mini" style="--p:${papel(b)}">${imgCapa(b)}</i><b>${esc(b.titulo)}</b><span>${esc([b.autor,linhaEd(b),pag(b)].filter(Boolean).join(' · '))}</span><span>${esc([linhaMeu(b),linhaLer(b)||'Ninguém leu',b.local].filter(Boolean).join(' · '))}</span></button>`).join('')}
  $('mais').hidden=v.length<=limite||!n;
  for(const k of['local','editora','idioma','genero','colecao'])$('dl_'+k).innerHTML=[...new Set(livros.map(b=>b[k]).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');
  sinc();carregaFotos()}
@@ -395,7 +411,7 @@ const IDI={por:'Português',eng:'Inglês',spa:'Espanhol',fre:'Francês',fra:'Fra
 const ano4=s=>+(String(s??'').match(/\b(1[4-9]|20)\d{2}\b/)?.[0]||0)||null;
 const caixa=s=>{s=String(s??'').trim();return s.length>3&&s===s.toUpperCase()&&/[A-Z]{3}/.test(s)?s.toLowerCase().replace(/(^|[\s\-(“"'.])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/(\s)(De|Da|Do|Das|Dos|E|Em|Na|No|Nas|Nos|A|O|As|Os|Um|Uma|Por|Para|Com|Of|The|And|In)(?=\s)/g,(m,a,b)=>a+b.toLowerCase()):s};
 const forma=s=>{s=norm(s);return/ebook|e-book|kindle|digital|electronic/.test(s)?'Digital':/audio/.test(s)?'Audiolivro':/hard|dura/.test(s)?'Capa dura':/mass market|bolso|pocket/.test(s)?'Bolso':/paper|soft|brochura/.test(s)?'Brochura':''};
-const ficha=o=>{const b={};for(const k of TXT)b[k]=String(o[k]??'').trim();for(const k of NUM)b[k]=Number.isInteger(+o[k])&&+o[k]>0?+o[k]:null;b.isbn=isbn13(o.isbn)||'';b.img=/^https?:\/\//.test(o.img||'')?o.img.replace(/^http:/,'https:'):'';b.fonte=o.fonte;return b};
+const ficha=o=>{const b={};for(const k of TXT)b[k]=String(o[k]??'').trim();for(const k of NUM)b[k]=Number.isInteger(+o[k])&&+o[k]>0?+o[k]:null;b.genero=traduzGen(b.genero);b.isbn=isbn13(o.isbn)||'';b.img=/^https?:\/\//.test(o.img||'')?o.img.replace(/^http:/,'https:'):'';b.fonte=o.fonte;return b};
 const pega=async(u,sig)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000),para=()=>c.abort();if(sig?.aborted)c.abort();sig?.addEventListener('abort',para);
  try{const r=await fetch(u,{signal:c.signal});if(r.status===404)return null;if(!r.ok)throw Object.assign(new Error('http'),{status:r.status});return await r.json()}finally{clearTimeout(t);sig?.removeEventListener('abort',para)}};
 const PROV={cbl:'CBL','mercado-editorial':'Mercado Editorial','open-library':'Open Library','google-books':'Google Books'};
@@ -491,7 +507,8 @@ $('fCfg').addEventListener('submit',async e=>{e.preventDefault();const token=$('
 document.addEventListener('click',e=>{const b=e.target.closest('[data-id]'),f=e.target.closest('[data-f]');
  if(b){const l=livros.find(x=>x.id===b.dataset.id);if(l)abre(l,{id:l.id,f:l.fonte})}
  if(f){filtro=f.dataset.f;limite=60;pinta();document.querySelector(`[data-f="${filtro}"]`)?.focus()}});
-$('q').addEventListener('input',()=>{limite=60;pinta()});$('sLer').onchange=()=>{limite=60;pinta()};
+$('q').addEventListener('input',()=>{limite=60;pinta()});for(const i of SEL)$(i).onchange=()=>{limite=60;pinta()};
+$('bLimpa').onclick=()=>{filtro='';for(const i of SEL)$(i).value='';limite=60;pinta();$('sLer').focus()};
 $('sOrd').onchange=()=>{ui.ordem=$('sOrd').value;grava(K_UI,ui);pinta()};
 $('bModo').onclick=()=>{ui.modo=modo=modo==='capas'?'lista':'capas';grava(K_UI,ui);pinta()};
 $('mais').onclick=()=>{limite+=60;pinta()};
