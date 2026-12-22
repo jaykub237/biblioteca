@@ -26,7 +26,7 @@ A primeira fonte manda e as outras preenchem os campos vazios. A ficha mostra a 
 
 ## Notas, sinopses e sugestões
 
-- **Notas:** de 1 a 5, uma por pessoa. Só valem quando a pessoa marcou "Leu".
+- **Notas:** de 0,5 a 5, com meia estrela, uma por pessoa. Só valem quando a pessoa marcou "Leu".
 - **Sinopses:** vêm da CBL (BrasilAPI) e, se faltar, do Google Books, que recusa rajadas; por isso as pausas.
 - **O que ler agora:** compara sinopse, gênero e autoria com os livros lidos, no próprio navegador, sem IA.
   Nota alta pesa a favor; livro abandonado pesa contra e exclui a mesma autoria.

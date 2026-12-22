@@ -151,7 +151,7 @@ legend{font:400 19px/1.2 Bevan,Rockwell,serif;padding:0;margin-bottom:12px}
 .op input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .op label:has(:checked){background:var(--azul);color:var(--on);border-color:var(--azul);font-weight:600}.op label:has(:focus-visible){outline:3px solid var(--azul);outline-offset:2px}
 .fcapa{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}.fcapa .bts{display:grid;gap:8px}.fcapa .btn,.fcapa .bts button{width:100%}#pCapa .capa{cursor:default;opacity:1}#pCapa b{font-size:14px}#opCapas{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}#opCapas button{width:100%;min-height:0;padding:0;border:0}
-.sin{display:grid;gap:6px}.sin label{font-weight:500;font-size:15px}.sin button{justify-self:start}.sin .nota:empty{display:none}.est{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.est[hidden]{display:none}.est span{font-size:14px;margin-right:6px}.est button{min-height:44px;width:42px;padding:0;border:0;background:none;font-size:27px;line-height:1;color:var(--mute);opacity:.45}.est button.on{color:var(--azul);opacity:1}
+.sin{display:grid;gap:6px}.sin label{font-weight:500;font-size:15px}.sin button{justify-self:start}.sin .nota:empty{display:none}.est{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.est[hidden]{display:none}.est span{font-size:14px;margin-right:6px}.sts{display:flex}.st{position:relative;display:flex;width:46px;height:46px;font-style:normal}.st::before,.st::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;font-size:32px;line-height:1;pointer-events:none;color:var(--mute);opacity:.4}.st::after{color:var(--azul);opacity:0}.st.cheia::after{opacity:1}.st.meia::after{opacity:1;clip-path:inset(0 50% 0 0)}.st button{flex:1;min-height:46px;padding:0;border:0;background:none}.est output{font-weight:600;font-size:15px;margin-left:8px}
 #leituras{gap:12px}.leit{display:grid;gap:4px}.leit .op{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.leit .op label{font-size:14px;padding:4px 2px}
 .ano{display:grid;grid-template-columns:minmax(0,150px) minmax(0,auto);gap:12px;align-items:center;justify-content:start}
 .ano label{display:flex;gap:10px;align-items:center;min-height:46px;cursor:pointer}.ano [type=checkbox]{width:22px;height:22px;accent-color:var(--azul);margin:0;flex:none}
@@ -339,7 +339,7 @@ const SEL=['sLer','sEdi','sGen'];
 const linhaEd=b=>[b.editora,b.anoEdicao].filter(Boolean).join(', ');
 const linhaMeu=b=>[AQ[b.aquisicao]?.[1],b.desde?'desde '+b.desde:''].filter(Boolean).join(' · ');
 const NOTA={lidoJoao:'notaJoao',lidoJulia:'notaJulia'};
-const nomes=(b,v)=>Object.keys(GENTE).filter(k=>b[k]===v).map(k=>GENTE[k]+(v==='lido'&&b[NOTA[k]]?' ★'+b[NOTA[k]]:'')).join(' e ');
+const nomes=(b,v)=>Object.keys(GENTE).filter(k=>b[k]===v).map(k=>GENTE[k]+(v==='lido'&&b[NOTA[k]]?' ★'+numero(b[NOTA[k]]):'')).join(' e ');
 const media=b=>{const l=Object.keys(GENTE).filter(k=>b[k]==='lido'&&b[NOTA[k]]).map(k=>b[NOTA[k]]);return l.length?l.reduce((a,c)=>a+c,0)/l.length:0};
 const linhaLer=b=>[['lido','Lido por '],['lendo','Lendo: '],['parei','Abandonado por ']].map(([v,t])=>nomes(b,v)&&t+nomes(b,v)).filter(Boolean).join(' · ');
 const F={n:b=>b.lidoJoao!=='lido'&&b.lidoJulia!=='lido',jo:b=>b.lidoJoao==='lido',ju:b=>b.lidoJulia==='lido',2:b=>b.lidoJoao==='lido'&&b.lidoJulia==='lido',njo:b=>b.lidoJoao!=='lido',nju:b=>b.lidoJulia!=='lido',l:b=>b.lidoJoao==='lendo'||b.lidoJulia==='lendo',fn:b=>Object.keys(GENTE).some(k=>b[k]==='lido'&&!b[NOTA[k]]),a:b=>b.lidoJoao==='parei'||b.lidoJulia==='parei',ajo:b=>b.lidoJoao==='parei',aju:b=>b.lidoJulia==='parei'};
@@ -370,9 +370,10 @@ function pinta(){
 
 /* ficha */
 $('opAq').innerHTML=Object.entries(AQ).map(([k,a])=>`<label><input type="radio" name="aq" value="${k}" id="aq_${k}">${a[0]}</label>`).join('');
-$('leituras').innerHTML='<span class="t">Já foi lido?</span>'+Object.entries(GENTE).map(([k,n])=>`<div class="leit"><span id="t_${k}">${n}</span><div class="op" role="radiogroup" aria-labelledby="t_${k}">${Object.entries(LER).map(([v,r])=>`<label><input type="radio" name="${k}" value="${v}" id="${k}_${v}">${r}</label>`).join('')}</div><div class="est" id="est_${k}" data-k="${k}" role="group" aria-label="Nota de ${n}" hidden><span>Nota de ${n}</span>${[1,2,3,4,5].map(i=>`<button type="button" data-n="${i}" aria-label="${i} de 5">★</button>`).join('')}</div></div>`).join('');
+const numero=n=>String(n).replace('.',',');
+$('leituras').innerHTML='<span class="t">Já foi lido?</span>'+Object.entries(GENTE).map(([k,n])=>`<div class="leit"><span id="t_${k}">${n}</span><div class="op" role="radiogroup" aria-labelledby="t_${k}">${Object.entries(LER).map(([v,r])=>`<label><input type="radio" name="${k}" value="${v}" id="${k}_${v}">${r}</label>`).join('')}</div><div class="est" id="est_${k}" data-k="${k}" role="group" aria-label="Nota de ${n}" hidden><span>Nota de ${n}</span><div class="sts">${[1,2,3,4,5].map(i=>`<i class="st" data-s="${i}">${[i-.5,i].map(n=>`<button type="button" data-n="${n}" aria-label="${numero(n)} de 5"></button>`).join('')}</i>`).join('')}</div><output></output></div></div>`).join('');
 let notaF={};
-function pintaNotas(){for(const k in GENTE){const e=$('est_'+k),n=notaF[NOTA[k]]||0;e.hidden=marca(k)!=='lido';e.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.n<=n);b.setAttribute('aria-pressed',+b.dataset.n===n)})}}
+function pintaNotas(){for(const k in GENTE){const e=$('est_'+k),n=notaF[NOTA[k]]||0;e.hidden=marca(k)!=='lido';e.querySelectorAll('.st').forEach(x=>{const d=n-x.dataset.s;x.classList.toggle('cheia',d>=0);x.classList.toggle('meia',d===-.5)});e.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));e.querySelector('output').textContent=n?numero(n):'Sem nota'}}
 $('leituras').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const c=NOTA[b.closest('.est').dataset.k],n=+b.dataset.n;notaF[c]=notaF[c]===n?null:n;pintaNotas()});
 const marca=n=>document.querySelector(`[name=${n}]:checked`)?.value||'';
 const poeMarca=(n,v)=>document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===(v||'')&&(n!=='aq'||!!v));
@@ -567,7 +568,7 @@ $('sOrd').onchange=()=>{ui.ordem=$('sOrd').value;grava(K_UI,ui);pinta()};
 $('bModo').onclick=()=>{ui.modo=modo=modo==='capas'?'lista':'capas';grava(K_UI,ui);pinta()};
 $('mais').onclick=()=>{limite+=60;pinta()};
 const COL=[['titulo','Título'],['subtitulo','Subtítulo'],['autor','Autoria'],['tradutor','Tradução'],['editora','Editora'],['anoEdicao','Ano da edição'],['edicao','Nº da edição'],['anoOriginal','Ano da obra original'],['isbn','ISBN'],['paginas','Páginas'],['idioma','Idioma'],['formato','Formato'],['genero','Gênero'],['colecao','Coleção'],['aquisicao','Aquisição'],['detalhe','Detalhe da aquisição'],['desde','Tenho desde'],['lidoJoao','João'],['lidoJulia','Julia'],['notaJoao','Nota do João'],['notaJulia','Nota da Julia'],['local','Onde está'],['notas','Anotações'],['sinopse','Sinopse']];
-const val=(b,k)=>k==='aquisicao'?AQ[b[k]]?.[0]||'':k in GENTE?LER[b[k]||'']:k==='desde'?b.desde||(b.naoLembro?'Não lembro':''):b[k]??'';
+const val=(b,k)=>k==='aquisicao'?AQ[b[k]]?.[0]||'':k in GENTE?LER[b[k]||'']:/^nota[A-Z]/.test(k)?numero(b[k]??''):k==='desde'?b.desde||(b.naoLembro?'Não lembro':''):b[k]??'';
 $('bCsv').onclick=()=>{const cel=x=>{let s=String(x);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
  const t='\ufeff'+[COL.map(c=>cel(c[1])),...livros.map(b=>COL.map(c=>cel(val(b,c[0]))))].map(r=>r.join(';')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='juliao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
@@ -588,7 +589,7 @@ function pontua(cands,q){const g=gosto(q),base=[...livros,...cands].map(vetor),t
  return cands.map(c=>{const a=autores(c);if(a.some(x=>ruins.has(x)))return{c,p:-1,m:''};const v=tf(vetor(c));let p=0,top=null;
   g.forEach((x,i)=>{const s=cos(v,vg[i])*x.w;p+=s;if(x.w>0&&(!top||s>top.s))top={s,b:x.b}});let m=top&&top.s>.012?`Tem temas em comum com “${top.b.titulo}”`:'';
   const doAutor=g.filter(x=>x.w>0&&autores(x.b).some(y=>a.includes(y))).sort((x,y)=>y.w-x.w)[0];if(doAutor){p+=.35*doAutor.w+.1;m=`De quem escreveu “${doAutor.b.titulo}”`}
-  const no=c[CAMPO[outro][1]];if(no>=4){p+=.12*(no-3);m=`${CAMPO[outro][2]} deu nota ${no}`+(m?'. '+m:'')}else if(no&&no<=2)p-=.15;return{c,p,m}})}
+  const no=c[CAMPO[outro][1]];if(no>=4){p+=.12*(no-3);m=`${CAMPO[outro][2]} deu nota ${numero(no)}`+(m?'. '+m:'')}else if(no&&no<=2)p-=.15;return{c,p,m}})}
 function junto(cands,quem){if(quem!=='2')return pontua(cands,quem);const a=pontua(cands,'jo'),b=pontua(cands,'ju');return a.map((x,i)=>{const y=b[i];return{c:x.c,p:Math.min(x.p,y.p)<0&&(x.p<=-1||y.p<=-1)?-1:(x.p+y.p)/2+Math.min(x.p,y.p)/2,m:[x.m&&'João: '+x.m,y.m&&'Julia: '+y.m].filter(Boolean).join('. ')}})}
 const campos=q=>q==='2'?['lidoJoao','lidoJulia']:[CAMPO[q][0]];
 const lidosDe=q=>(q==='2'?['jo','ju']:[q]).map(x=>gosto(x).filter(y=>y.w>0).length);
